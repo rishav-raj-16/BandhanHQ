@@ -147,6 +147,8 @@ When a feature touches a Deferred boundary, leave a clear TODO only if the code 
 
 ## Documentation maintenance
 
+Read `docs/PROJECT-STATUS.md` for the current development state and update it alongside meaningful changes or explicit pauses/postponements. Keep it focused on execution progress; do not populate its pending section with the full product backlog or Deferred design decisions. It does not override the canonical design documents. Distinguish UI previews from implemented and verified product behavior.
+
 When an approved implementation decision changes a documented Proposed Baseline or resolves a Deferred decision, update the relevant Markdown design document in the same change or explicitly note why documentation is intentionally unchanged.
 
 Do not rewrite Finalized requirements merely to match an implementation shortcut.
