@@ -10,8 +10,15 @@ vi.mock("../../src/components/auth/auth-shell", () => ({ AuthShell: () => null }
 vi.mock("../../src/components/auth/login-form", () => ({ LoginForm: () => null }));
 vi.mock("../../src/components/auth/signup-form", () => ({ SignupForm: () => null }));
 
-import LoginPage from "../../src/app/login/page";
+import LoginPage from "../../src/app/signin/page";
 import SignupPage from "../../src/app/signup/page";
+import LegacyLoginPage from "../../src/app/login/page";
+
+it("keeps old login links working through the canonical sign-in route", () => {
+  mocks.redirect.mockReset().mockImplementation(() => { throw new Error("redirect"); });
+  expect(() => LegacyLoginPage()).toThrow("redirect");
+  expect(mocks.redirect).toHaveBeenCalledWith("/signin");
+});
 
 describe.each([["login", LoginPage], ["signup", SignupPage]] as const)("%s session navigation", (_, page) => {
   beforeEach(() => {

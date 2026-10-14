@@ -1,6 +1,6 @@
 # BandhanHQ Project Status
 
-Last updated: 2026-10-14
+Last updated: 2026-10-15
 
 ## Purpose and maintenance
 
@@ -13,15 +13,22 @@ The milestone entries below summarize work completed before this document was cr
 ## Current state
 
 - The approved Next.js scaffold and public landing page are implemented.
+- Standardized visible authentication labels to Sign In / Sign Out. `/signin` is the canonical sign-in page; `/login` redirects there for compatibility. Updated navigation, protected-page redirects and HTTP verification expectations; auth API paths remain unchanged. Lint, typecheck, 36 local tests and production build passed; Atlas integration tests were not rerun for this naming change.
 - Manual QA D01 is fixed: logout notifies other same-browser protected tabs to hide stale confirmation and revalidate with the server. The user confirmed the corrected behavior works on 2026-10-14.
 - Sign-in and signup pages validate organizer sessions server-side and redirect authenticated users to `/auth-check`; the landing page remains public.
 - The landing page follows the selected Stitch design, with responsive layouts and illustrative wedding data.
 - Landing-page previews and coming-soon interactions do not implement organizer or guest product workflows.
 - The server-only database foundation and organizer login/logout flow are implemented and verified against the development-only Atlas cluster and separate automated-test database.
-- `/signup` creates an organizer and signs in automatically; `/login` handles existing accounts; `/auth-check` remains the temporary protected confirmation/logout page. Recovery is deferred; dashboard/onboarding and other product integrations are not implemented.
+- `/signup` creates an organizer and signs in automatically; `/signin` handles existing accounts (`/login` redirects there). `/auth-check` now shows the approved Luxury Edition welcome UI with the actual organizer name and existing Sign Out/session protection. Create Your Wedding is a coming-soon preview; wedding creation, membership routing and dashboard/onboarding are not implemented. Recovery remains postponed.
 - The repository is on `dev`, tracking `origin/dev`. Deployment status is not established by local build verification.
 
 ## Completed milestones
+
+### Luxury Edition protected welcome screen — 2026-10-15
+
+- Replaced the temporary authentication confirmation display with the selected Stitch Luxury Edition design: warm canvas, plum/gold heading, framed SVG ring/arch artwork, signed-in header, supporting feature highlights and invitation guidance. Artwork is local code, with diamond tops on both rings; no additional package or remote asset dependency.
+- Reused session verification, server-derived organizer name, Sign Out and cross-tab logout protections at the existing `/auth-check` destination. Create Your Wedding opens the existing coming-soon dialog and writes no wedding/membership data.
+- Lint, typecheck, 36 local regression tests and production build passed. Manual browser visual review and 12 Atlas integration tests were not rerun for this change.
 
 ### 1. Initial project scaffold
 
@@ -83,13 +90,20 @@ Recorded: 2026-10-12. Commit: `5c18688`.
 - Consolidated implementation, manual-testing and code-review evidence on 2026-10-14. The user confirmed current flows work and authorized committing/pushing the current changes. Production deployment remains unverified.
 - Fresh pre-push verification on 2026-10-14: all 35 local tests and repository lint passed; 12 database integration tests were skipped. TypeScript passed with installed dependency access outside the filesystem sandbox, resolving the earlier reviewer verification limitation. No new browser, Atlas or production-build run was performed during consolidation; previously reported build results remain attributed to the implementation chat.
 
+### 6. Welcome-screen identity correction — 2026-10-15
+
+- Fixed the review finding where a restored protected page could show the previous organizer's name after switching accounts. Successful session revalidation now reads the current server-returned name before displaying the welcome screen; missing identity keeps the screen hidden.
+- Preserved revalidation race protection through asynchronous JSON parsing, so an older identity response cannot replace a newer account's display.
+- Added regression coverage for history restoration after account switching, late identity responses, and missing identity. All 39 local tests, lint for the changed components/tests, and repository TypeScript checking passed; 12 database integration tests were skipped. The user confirmed completion of local manual verification on 2026-10-15.
+- This corrects display behavior using the existing session contract; canonical product, database and API requirements remain unchanged. The user accepted the current changes and authorized committing/pushing to `origin/dev`; database integration tests were not rerun because persistence and server-side authentication behavior are unchanged.
+
 ## In progress
 
 No feature implementation is currently recorded as in progress. The user has accepted the current authentication flows; D01 and the UTF-8 review finding are resolved.
 
 ## Explicitly paused or postponed work
 
-- Password recovery: explicitly postponed by the user on 2026-10-14 to build signup first. Its login-page control remains coming soon. Resume after a separate scope/design approval; no reset behavior has been silently selected.
+- Password recovery: explicitly postponed again by the user on 2026-10-14 after initial recovery planning. The user approved a 30-minute single-use reset link and return to Sign In after reset, with existing sessions and other reset credentials invalidated. No recovery implementation or email setup was performed; Resend setup is still required. Its login-page control remains coming soon. Resume only when the user requests it.
 
 Add an entry here only when work we are actively doing is explicitly paused, blocked, or reprioritized. Include the item, reason, date, and what would allow it to resume. Do not copy all unimplemented features or Deferred decisions from the design documents into this section.
 

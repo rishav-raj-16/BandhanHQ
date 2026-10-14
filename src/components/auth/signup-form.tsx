@@ -42,6 +42,6 @@ export function SignupForm() {
     <PasswordField confirmation disabled={busy} />
     {error && <p id="signup-error" className="auth-error" role="alert">{error}</p>}
     <button className="button button-primary auth-submit" type="submit" disabled={busy} aria-describedby={error ? "signup-error" : undefined}>{busy ? "Creating account…" : "Create Account"}<Icon name="arrow" size={18} /></button>
-    <div className="auth-signup">Already have an account? <Link href="/login" className="auth-forgot">Sign in <Icon name="arrow" size={14} /></Link></div>
+    <div className="auth-signup">Already have an account? <Link href="/signin" className="auth-forgot">Sign In <Icon name="arrow" size={14} /></Link></div>
   </form>;
 }

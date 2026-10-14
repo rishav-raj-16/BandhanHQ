@@ -32,7 +32,7 @@ async function main() {
       body: JSON.stringify({ email: submittedEmail, password: submittedPassword }), redirect: "manual",
     });
     const anonymous = await fetch(`${origin}/auth-check`, { redirect: "manual" });
-    assert.equal(anonymous.status, 307); assert.equal(new URL(anonymous.headers.get("location")!, origin).pathname, "/login");
+    assert.equal(anonymous.status, 307); assert.equal(new URL(anonymous.headers.get("location")!, origin).pathname, "/signin");
     const wrong = await login(email, "wrong"); const missing = await login(`missing-${email}`, "wrong");
     assert.equal(wrong.status, 401); assert.equal(missing.status, 401);
     assert.deepEqual((await wrong.json()).error, (await missing.json()).error);

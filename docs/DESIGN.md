@@ -1,5 +1,11 @@
 # BandhanHQ visual design system
 
+## Protected welcome screen — Luxury Edition
+
+Approved artwork motion: the arch draws in, rings approach from opposite sides, diamond tops settle into place, and decorative details fade in last. Fine mouse pointers produce a restrained tilt and a soft gold highlight; pointer exit restores the resting position. Touch devices retain only the entrance sequence. Reduced-motion preferences disable the entrance, tilt and highlight. No animation package is used.
+
+Selected Stitch screen: `d9a632c212e643ae9cebce2ee307c3a9` in project `4921241033130565611`. Implemented on 15 October 2026 at the existing `/auth-check` destination. Preserve its warm ivory canvas, plum heading with gold italic emphasis, framed decorative arch and interlocking rings, signed-in header and quiet supporting highlights. Both rings have diamond tops to match the brand. Use existing Outfit/Jakarta fonts and local SVG artwork, with a single-column mobile layout and accessible existing coming-soon dialog. The account name is server-derived; Sign Out reuses real session revocation. Create Your Wedding is currently a UI preview only, not wedding onboarding. No perpetual motion or new design dependencies are required.
+
 ## Reference and scope
 
 The approved visual reference is Stitch project `4921241033130565611`, screen `fcfdefb8fedf43d6ba3376768ae0000a`, titled **BandhanHQ — Where Every Wedding Comes Together (V1 Verified Final)**. This records the landing-page implementation choices approved by the user on 12 October 2026. Product behavior remains governed by [the PRD](01-PRD.md) and the canonical engineering documents. The page is a public marketing preview, not an implementation of organizer or guest workflows.

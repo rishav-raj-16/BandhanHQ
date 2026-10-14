@@ -1,5 +1,7 @@
 # BandhanHQ V1 — Low-Level Design
 
+**Approved naming refinement — 2026-10-14:** the public sign-in page is `/signin`, with `/login` retained as a redirect. User-facing controls use Sign In and Sign Out. Earlier `/login` page references below describe the original implementation; API contracts `/api/v1/auth/login` and `/api/v1/auth/logout` are unchanged. Session handling and authorization behavior are unchanged.
+
 **D01 session-display correction — 2026-10-14:** after successful server-side logout, the protected confirmation UI publishes a credential-free browser BroadcastChannel notification. Other same-browser protected tabs hide their confirmation and revalidate through the existing private session endpoint; the notification itself grants no authority. Superseded session checks cannot restore stale authenticated UI. Focus/history checks remain as fallback where BroadcastChannel is unavailable. No session lifetime, revocation scope or server infrastructure changes are introduced.
 
 **Approved navigation refinement — 2026-10-14:** `/login` and `/signup` resolve the existing organizer session server-side using current identity/session state. Valid signed-in organizers redirect to the temporary `/auth-check` page; absent, expired or revoked sessions show the appropriate form. Database failures are not treated as successful authentication. The landing page remains public for all visitors. Membership-based onboarding/dashboard routing and personalized landing navigation remain future work.
