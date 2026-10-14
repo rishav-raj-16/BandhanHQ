@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icon";
 
@@ -25,8 +26,7 @@ export function ComingSoonButton({ children, topic = "Your wedding workspace", c
 const navigation = [["Features", "features"], ["How It Works", "how-it-works"], ["Guest Experience", "guest-experience"], ["Finance", "finance"]] as const;
 export function LandingHeader() {
   const [expanded, setExpanded] = useState(false);
-  const open = useContext(ComingSoonContext);
-  return <header className="site-header"><div className="container header-inner"><a href="#top" aria-label="BandhanHQ home" className="brand"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /><span>Where every wedding comes together</span></a><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}</nav><div className="header-actions"><ComingSoonButton topic="Organizer sign-in" className="text-button login-link">Log in</ComingSoonButton><ComingSoonButton className="button button-primary header-cta">Start Your Wedding</ComingSoonButton><button className="icon-button menu-button" aria-label={expanded ? "Close navigation" : "Open navigation"} aria-expanded={expanded} aria-controls="mobile-navigation" onClick={() => setExpanded(!expanded)}><Icon name={expanded ? "close" : "menu"} /></button></div></div>{expanded && <nav id="mobile-navigation" className="mobile-nav container" aria-label="Mobile navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id} onClick={() => setExpanded(false)}>{label}</a>)}<button className="text-button" onClick={() => { setExpanded(false); open("Organizer sign-in"); }}>Log in</button></nav>}</header>;
+  return <header className="site-header"><div className="container header-inner"><a href="#top" aria-label="BandhanHQ home" className="brand"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /><span>Where every wedding comes together</span></a><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}</nav><div className="header-actions"><Link href="/login" className="text-button login-link">Log in</Link><Link href="/signup" className="button button-primary header-cta">Start Your Wedding</Link><button className="icon-button menu-button" aria-label={expanded ? "Close navigation" : "Open navigation"} aria-expanded={expanded} aria-controls="mobile-navigation" onClick={() => setExpanded(!expanded)}><Icon name={expanded ? "close" : "menu"} /></button></div></div>{expanded && <nav id="mobile-navigation" className="mobile-nav container" aria-label="Mobile navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id} onClick={() => setExpanded(false)}>{label}</a>)}<Link href="/login" className="text-button" onClick={() => setExpanded(false)}>Log in</Link></nav>}</header>;
 }
 
 const photos = [

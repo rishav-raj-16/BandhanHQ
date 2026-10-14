@@ -146,7 +146,21 @@ Represents authenticated Admins and Managers only. Guests never create User docu
 | **Role location —** Do not store ADMIN or MANAGER on User. Role is wedding-specific and belongs to WeddingMembership. |
 |-----------------------------------------------------------------------------------------------------------------------|
 
+### 6.1.1 Organizer authentication support — approved implementation, 2026-10-13
+
+User identity now includes integer `authVersion`, default 0. Existing records without it are interpreted as 0; no bulk rewrite is performed. Future reset must increment it atomically with password change/reset-token consumption. Session resolution compares against the current User version, so an old-password login racing with reset cannot retain effective access. Reset itself is not implemented yet.
+
+`organizer_sessions` stores `tokenDigest`, `userId`, `authVersion`, `createdAt`, `expiresAt`, and nullable `revokedAt`. Raw 256-bit tokens exist only in protected cookies/transient establishment; MongoDB stores SHA-256 digests. Expiry is fixed at creation plus seven days and checked independently of TTL. Normal logout revokes the current digest. No role or wedding authority is retained in a session.
+
+`auth_abuse_counters` stores HMAC-derived `key`, `windowStart`, atomic attempt `count`, and `expiresAt`. Email/network keys use distinct domains and a private environment secret. No raw emails, IPs, passwords, or tokens are retained. Defaults: 5 email / 50 network attempts per 900-second fixed window. Delayed TTL cleanup never extends a policy window. Concurrent first-use collisions retry an atomic increment on the winning bucket.
+
+Controlled additive indexes: canonical user email unique; session digest unique, user lookup and expiry TTL; abuse `(key, windowStart)` unique and expiry TTL. Application startup does not build/synchronize indexes. `db:auth-indexes` prints the plan; `--apply` explicitly applies/verifies it against the selected development/test database. Conflicts stop for review; no existing data/index is dropped automatically.
+
+**Approved signup atomicity, 2026-10-14:** signup creates only a User and its initial organizer session in one transaction using the existing canonical-email/digest uniqueness indexes. The service owns the transaction; repository inserts share its session. Hashing and request/domain validation occur before the transaction, and cookies/navigation occur after commit. A failed session insert rolls back the new User. Concurrent duplicate signups cannot overwrite an existing identity. No Wedding, Membership, role, plaintext password or confirmation is inserted, and no new index/collection is required.
+
 ## 6.2 weddings
+
+
 
 Root configuration for one wedding workspace. This document stays intentionally small and does not embed growing guests, tasks, vendors, photos or activities.
 

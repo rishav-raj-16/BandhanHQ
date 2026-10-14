@@ -1,5 +1,9 @@
 # BandhanHQ V1 — Low-Level Design
 
+**D01 session-display correction — 2026-10-14:** after successful server-side logout, the protected confirmation UI publishes a credential-free browser BroadcastChannel notification. Other same-browser protected tabs hide their confirmation and revalidate through the existing private session endpoint; the notification itself grants no authority. Superseded session checks cannot restore stale authenticated UI. Focus/history checks remain as fallback where BroadcastChannel is unavailable. No session lifetime, revocation scope or server infrastructure changes are introduced.
+
+**Approved navigation refinement — 2026-10-14:** `/login` and `/signup` resolve the existing organizer session server-side using current identity/session state. Valid signed-in organizers redirect to the temporary `/auth-check` page; absent, expired or revoked sessions show the appropriate form. Database failures are not treated as successful authentication. The landing page remains public for all visitors. Membership-based onboarding/dashboard routing and personalized landing navigation remain future work.
+
 | Attribute | Value |
 | --- | --- |
 | Version | 1.0 |
@@ -138,13 +142,17 @@ These illustrate responsibilities, not final type syntax. A signed-in organizer 
 
 **Finalized Implementation Decisions:** custom email/password authentication; Argon2id; trim and lowercase email, validate format, and enforce uniqueness on the canonical identity. An optional display email is separate. Password bytes are never trimmed, case-folded, normalized, logged, or stored in plaintext.
 
-Use a maintained Node Argon2id implementation when implementation begins; `@node-rs/argon2` is the preferred example, not an installed dependency or final package pin. Benchmark memory/time/parallelism against the selected Vercel Node runtime. Hash metadata supports verification and later work-factor upgrades. Password length policy and bounded input size must be settled before identity endpoints; do not invent numeric limits here.
+Use a maintained Node Argon2id implementation when implementation begins; `@node-rs/argon2` is the preferred example, not an installed dependency or final package pin. Benchmark memory/time/parallelism against the selected Vercel Node runtime. Hash metadata supports verification and later work-factor upgrades.
+
+**Approved authentication-phase decisions (2026-10-13):** newly created/reset passwords require at least 15 Unicode code points and at most 128. Allow spaces and Unicode without composition rules, trimming, truncation, case folding, or normalization. Reject commonly used/compromised passwords at creation/reset; blocklist source and checking mechanism remain implementation gates. Login does not enforce the new creation minimum on existing accounts. Apply a separate bounded HTTP body; the exact size remains to be selected. Argon2id parameters still require runtime benchmarking. This is the project's password policy, not a claim of full NIST compliance.
 
 ### 7.2 Opaque session protocol
 
 **Finalized Implementation Decision:** a high-entropy random organizer session token exists raw only in the protected organizer cookie/transient establishment path. Store its digest in MongoDB, not a recoverable token. Cookie is HttpOnly, Secure in production, SameSite=Lax, and appropriately scoped. No Auth.js or external auth framework is selected.
 
-**Proposed Baseline:** a private `organizer_sessions` support collection contains unique `tokenDigest`, `userId`, `createdAt`, `expiresAt`, and optional `revokedAt`. Index lookup by digest and cleanup by expiry; index by user for revocation. This support collection is an explicit extension required by the approved mechanism, not one of the predecessor document's existing collection definitions. Exact schema/cookie names, lifetimes, rotation, and cleanup policy remain implementation gates.
+**Approved authentication-phase decisions (2026-10-13):** organizer sessions expire at a fixed seven days with no automatic renewal. Multiple device sessions are allowed. Normal logout revokes only the current session; password reset invalidates all user sessions. Expiry is enforced by application logic, independently of TTL cleanup. Durable MongoDB-backed email/network throttling is approved; trusted network extraction, thresholds/windows, and privacy-preserving key configuration still require concrete selection. These approvals do not finalize guest-session behavior.
+
+**Proposed Baseline, now implemented for organizer login:** private `organizer_sessions` contains unique `tokenDigest`, `userId`, `authVersion`, `createdAt`, `expiresAt`, and nullable `revokedAt`. Index lookup by digest, user lookup, and expiry TTL. Database Design now records this support collection. Concrete organizer cookie/lifetime/cleanup settings are documented in the implementation baseline below; guest/invite/reset parameters remain separate gates.
 
 Login sequence: validate shape and normalize email; apply durable abuse protection; load identity through a narrow email lookup; verify Argon2id using a uniform failure path; persist session; then set cookie. Never set a cookie for a failed session write. Unknown user and bad password receive the same public failure message. Login can succeed with no active membership; the API example showing membership is not a requirement to fabricate one.
 
@@ -153,6 +161,31 @@ Authenticated requests digest the cookie, resolve a live non-revoked session and
 Password reset must consume the valid reset credential, update the password hash, and invalidate existing organizer sessions without partial success. **Proposed Baseline:** coordinate database changes in a service-owned transaction and use a concurrency guard so an in-flight login using the old hash cannot publish a surviving session after reset. Exact guard/version fields and reset-token schema must be designed before this workflow; a transaction alone does not prove this race safe. Send/reset responses preserve API uniformity and do not reveal account existence or delivery outcome.
 
 ## 8. Membership and organizer authorization
+
+### Signup implementation baseline — approved 2026-10-14
+
+Signup is now implemented at `/signup` and `POST /api/v1/auth/signup`. It reuses the login visual shell, validation/normalization, Argon2id/blocklist policy, secure session material/cookies, and protected confirmation page. Successful signup signs in automatically. It creates User and Session only, with no wedding, membership, Admin/Manager assignment, or email-verification workflow. Password confirmation must match exactly and is discarded after validation.
+
+The service validates shape/password policy, applies durable signup throttles, hashes outside the transaction, then creates User and initial Session atomically. Repositories accept that transaction handle; cookies are set only after commit. Duplicate canonical email relies on the existing unique index and returns a generic conflict without replacing credentials. Session-write failure rolls back account creation. Signup keys use distinct HMAC namespaces from login; defaults are 5 email / 20 network attempts per existing 900-second window, configurable by `AUTH_SIGNUP_EMAIL_ATTEMPTS` / `AUTH_SIGNUP_NETWORK_ATTEMPTS`. No new infrastructure/index is introduced. Password recovery, onboarding, dashboard, and active-membership routing remain later work; the temporary success destination is `/auth-check` as approved.
+
+### Organizer login implementation baseline — 2026-10-13
+
+The approved phase implements `/login`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/session`, and temporary protected `/auth-check`. It requires organizer identity, not wedding membership. Logout revokes the current session before clearing the cookie and navigating to `/`. Signup, password reset, dashboard and wedding onboarding remain outside this phase.
+
+Selected implementation baselines:
+
+- Argon2id: 19 MiB, 2 iterations, parallelism 1, 32-byte output. Five local hash-plus-verify measurements were 27–36 ms; Vercel runtime tuning is still required before production.
+- Creation blocklist: whole-password, case-insensitive comparison against offline `passwords-common` from `@zxcvbn-ts/language-common`, including common leaked-password data. Hashing preserves exact input. This finite corpus is not an exhaustive breach search. No password/derived prefix is sent to an external API.
+- JSON bodies: 10 KiB declared/streamed byte bound. Login does not enforce the new creation minimum. Reject malformed Unicode instead of silently repairing it.
+- Tokens: 32 random bytes, base64url; SHA-256 digest persisted. Cookie: `bandhanhq_organizer` locally, `__Host-bandhanhq_organizer` in production; HttpOnly, Secure in production, SameSite=Lax, Path=/, fixed seven-day expiry, no Domain/renewal.
+- Durable fixed-window limits: 5 email / 50 network attempts per 900 seconds, configurable. Count all valid-shaped attempts, including successful ones; HMAC keys retain no raw identifiers. Fail closed on counter/dependency failures. Window boundaries can permit consecutive bursts; platform protections may supplement before launch.
+- Trust a single valid `x-forwarded-for` IP only behind actual Vercel ingress, which overwrites it. Local development ignores forwarding headers and shares one local bucket. Other production ingress requires review; never pretend a direct server is Vercel.
+- Cookie mutations require exact configured Origin and Host; absent/mismatched Origin is rejected. Auth errors/DTOs are safe and personalized responses are private/no-store.
+- Current User `authVersion` is checked per session resolution. Future reset must update it with password/token consumption atomically; reset is not claimed complete.
+- Protected page: server authorization plus no-store client checks on mount/focus/pageshow, hidden confirmation during restoration checks, full navigation after login/logout.
+- Development account command: interactive hidden password, shared normalization/policy/hashing, insert-only, unique index verified, non-development use and credential arguments refused. No default credentials/bypass.
+
+See `DEVELOPMENT-SETUP.md`. These baselines do not change Finalized product permissions or guest authentication. The current database configuration intentionally refuses production use until separate production infrastructure is provisioned.
 
 **Finalized Implementation Decisions:** a User may have zero or one ACTIVE wedding membership. Signup creates only User. Wedding creation creates Wedding plus the initial ACTIVE Admin membership transactionally. The creator selects BRIDE or GROOM; the other slot remains reserved for the partner. The initial workspace is usable before the second Admin accepts.
 
@@ -397,8 +430,8 @@ No value or product outcome is selected by this register.
 | Guest upload event eligibility, including uninvited Primary Event | Before guest upload authorization; gallery visibility is not upload permission. |
 | Guest credential re-delivery | Before repeat invitation/share flows; digest-only invariant stays intact. |
 | Guest session persistence/revocation/rotation mechanics | Before guest bootstrap; organizer mechanism does not decide it. |
-| Exact cookie names, organizer/guest/invite/reset lifetimes and rotation | Before corresponding credential endpoints; configure explicitly, no arbitrary values here. |
-| Password input bounds and Argon2id work factors | Before identity implementation/production tuning respectively. |
+| Guest/invite/reset cookie and lifetime/rotation parameters | Organizer cookie and fixed seven-day expiry are implemented; remaining credential settings must be selected before their endpoints. |
+| Production Argon2id runtime tuning | Creation/reset length, offline blocklist, HTTP body bound and initial work factors are implemented as recorded above; benchmark the selected production runtime before launch. |
 | Concurrent password-reset/login invalidation guard | Before reset/session implementation is considered complete. |
 | Organizer invitation manual reissue credential protocol | Before retry/resend after raw token loss; no recoverable token storage assumed. |
 | Original-image download rights | Before original grants; retention does not imply guest entitlement. |

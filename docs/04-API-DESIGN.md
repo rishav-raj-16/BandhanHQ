@@ -328,14 +328,17 @@ This document defines request contracts, interaction surfaces, authorization, va
 
 | **Operation**         | **Method + proposed path**        | **Auth**         | **Key result**                                                                                |
 |-----------------------|-----------------------------------|------------------|-----------------------------------------------------------------------------------------------|
-| Sign up               | POST /api/v1/auth/signup          | None             | Create User only; wedding membership comes from create-wedding or invite acceptance flow.     |
+| Sign up               | POST /api/v1/auth/signup          | None             | Create User plus authenticated organizer session; no Wedding, Membership or role. Membership comes from later onboarding/invite acceptance. |
 | Login                 | POST /api/v1/auth/login           | None             | Set organizer session cookie.                                                                 |
 | Logout                | POST /api/v1/auth/logout          | Organizer        | Invalidate/clear current organizer session.                                                   |
 | Forgot password       | POST /api/v1/auth/password/forgot | None             | Uniform response; request reset email if account exists.                                      |
 | Reset password        | POST /api/v1/auth/password/reset  | Reset credential | Change password, consume token, invalidate sessions.                                          |
 | Session introspection | GET /api/v1/auth/session          | Organizer        | Current organizer + wedding/role summary; optional if Server Components can resolve directly. |
 
+**Approved signup implementation, 2026-10-14:** body contains `name`, `email`, `password`, and matching `confirmPassword`, with strict validation and the existing 10 KiB transport limit. Canonical email is unique at the database level; password policy is 15–128 Unicode code points plus the approved offline blocklist. Confirmation is never persisted. User and initial seven-day session commit in one service-owned transaction. Only after commit does the handler set the existing organizer cookie and return 201 with `{ data: { user: { id, name }, redirectTo: "/auth-check" }, meta: { requestId } }`. No email verification is added. Validation returns 422; duplicate canonical identity returns generic 409 `CONFLICT` without existing-account details or a cookie; dependency/transaction failure returns a safe failure without claiming signup success. Signup and login have separate durable throttle namespaces; signup defaults to 5 email / 20 network attempts per existing 900-second window. Personalized responses remain private/no-store. This refines implementation details, not wedding permissions.
+
 ## 7.2 Organizer invitation routes
+
 
 | **Operation**                 | **Method + proposed path**                 | **Auth**                              | **Key validation**                                                                |
 |-------------------------------|--------------------------------------------|---------------------------------------|-----------------------------------------------------------------------------------|

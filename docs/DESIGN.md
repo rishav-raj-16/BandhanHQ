@@ -1,4 +1,4 @@
-# BandhanHQ landing-page design system
+# BandhanHQ visual design system
 
 ## Reference and scope
 
@@ -36,6 +36,12 @@ Content max-width is 1184px with 32px desktop outer margins and 18px mobile marg
 ## 6. Motion and interaction
 
 Short CSS transitions for button feedback, modest card elevation, and photo hover scale. No perpetual movement, animation framework, or real-time collaboration claim. Respect prefers-reduced-motion. Section links navigate to actual anchors. Gallery filters operate only on three local sample photos and show accurate counts and an empty state.
+
+## Organizer login — approved direction, 2026-10-13
+
+**Signup extension, 2026-10-14:** `/signup` uses the same shared auth shell, brand panel/rings, local logo/fonts, white form card, palette, spacing, buttons and mobile collapse. Heading: “Start your wedding journey.” Fields: name, email, password and confirmation, with separate visibility toggles, password guidance, Create Account, and Sign in link. Start Your Wedding links now reach signup. Password recovery remains a coming-soon control. No additional UI library/assets are introduced.
+
+Retain the Stitch login split layout, warm canvas and white form card, but replace the crowded sample workspace with a quiet tinted brand panel: interlocking-ring motif, a short heading, and restrained supporting copy. No tabs, metrics or module preview. On mobile hide the decorative panel and prioritize logo/form. Reuse local logo/fonts, plum CTA, visible field labels, keyboard focus and 44px controls. Password visibility is user-controlled; no prototype quick-test buttons or simulated successful authentication. Recovery/signup are explicit coming-soon controls. The temporary protected test page is a minimal centered logo, authentication confirmation and logout button, not a dashboard design.
 
 ## 7. Content and asset boundaries
 
