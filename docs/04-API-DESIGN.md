@@ -989,7 +989,19 @@ Set-Cookie: <HttpOnly guest session>
 | Internal       | Lambda completion/failure; optional Resend webhook                        |
 | Activity       | recent feed, optional entity history                                      |
 
+# Screen 2 interaction implementation note — 2026-10-15
+
+The same-origin organizer setup uses the `submitWedding` Server Action at `/create-wedding`; no separate public creation HTTP endpoint is added. It accepts only `adminSlot` (BRIDE/GROOM), `brideName`, `groomName`, `title`, a real `YYYY-MM-DD` calendar `weddingDate`, and optional `city`/`country` text. The server resolves identity from the existing cookie and generates ownership/identifiers. Expected failures return a safe message and optional field errors; success is reported only after the service transaction commits or confirms an already committed active workspace. The browser then loads `/workspace` from persisted data.
+
+`GET /api/v1/auth/session` preserves `data.user` and adds `data.workspace` (null without ACTIVE membership). The workspace DTO includes only id, title, couple names, calendar date, city/country and current role/Admin slot. It is private/no-store, resolves current membership on each request, and ignores any client wedding-selection claim. Page guards independently enforce the same session/membership boundary. Dependency failure does not imply onboarding eligibility. Wedding creation introduces no invitation/email, Primary Event or celebration side effects.
+
 # Appendix B — Source hierarchy
+
+**Combined Phase C, 2026-10-16:** Replay and shared-element presentation are client UI over the current membership-authorized workspace DTO; replay adds no HTTP interaction or persistence write. Initial Start Planning retains the existing guarded idempotent acknowledgement Server Action, independently of animation success. The former review URL redirects to `/dashboard`; canonical authorization and private session contracts remain intact.
+
+**Dashboard Phase B interaction (2026-10-16):** the private session workspace DTO now includes server-derived `creationCelebrationPending`. It is true only for explicitly enrolled, unacknowledged current creator Admin memberships. The `acknowledgeCelebration(weddingId)` Dashboard Server Action checks the configured Origin/Host and resolves the cookie, current ACTIVE membership and creator on the server. The supplied wedding ID is only a stale-page consistency check, never authorization evidence. It returns `{ ok: true }` only after an atomic, idempotent acknowledgement; failures return `{ ok: false }` without private diagnostics. No public celebration API route or mutation on reads is added. Creation remains independent of presentation. Replay is not enabled in this phase.
+
+**Dashboard Phase A navigation refinement (2026-10-16):** successful creation now opens `/dashboard`; existing ACTIVE members bypass `/auth-check` and `/create-wedding` to that destination. `/workspace` redirects to `/dashboard`, which independently enforces session and membership. The existing private session contract remains `data.user` plus `data.workspace`; its DTO is not renamed merely because the page URL changed. This phase adds no HTTP endpoint, celebration mutation, eligibility/acknowledgement field, or planning-module queries.
 
 - 1\. Make My Marriage — Product Requirements Document V1 (approved product scope).
 

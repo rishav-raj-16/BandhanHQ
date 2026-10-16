@@ -7,6 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "email:check": "node --conditions=react-server --import tsx scripts/check-email-config.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -16,6 +17,7 @@
     "db:check": "node --conditions=react-server --import tsx scripts/check-database.ts",
     "db:indexes": "node --conditions=react-server --import tsx scripts/inspect-indexes.ts",
     "db:auth-indexes": "node --conditions=react-server --import tsx scripts/manage-auth-indexes.ts",
+    "db:wedding-indexes": "node --conditions=react-server --import tsx scripts/manage-wedding-indexes.ts",
     "auth:create-dev-user": "node --conditions=react-server --import tsx scripts/create-dev-organizer.ts",
     "test:db": "node --import tsx scripts/run-database-tests.ts",
     "test:auth-http": "node --conditions=react-server --import tsx scripts/verify-auth-http.ts"

@@ -1,0 +1,39 @@
+.dashboard-celebration-dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #f8f5ef; color: #561442; overflow-y: auto; }
+.dashboard-celebration-dialog::backdrop { background: #f8f5ef; }
+.dashboard-celebration-dialog:focus { outline: none; }
+.dashboard-celebration-replay { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(16px, 3vw, 48px); background: #faf7f1f5; border-bottom: 1px solid #e7d5b8; font-size: 13px; }
+.dashboard-celebration-replay button { min-height: 44px; padding: 8px 12px; border: 1px solid #d8c6ac; border-radius: 8px; }
+.dashboard-celebration-replay button:focus-visible { outline: 3px solid #ad8855; outline-offset: 3px; }
+.dashboard-celebration-controls { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: center; padding: 6px 16px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid #e7d5b8; background: #faf7f1f5; }
+.dashboard-celebration-controls .celebration-start { margin: 0; width: auto; min-height: 44px; padding: 8px 20px; border-radius: 14px; font-size: 16px; gap: 9px; }
+.dashboard-celebration-stage { display: grid; place-items: center; min-height: calc(100dvh - 60px); padding: 12px 16px 76px; }
+.dashboard-celebration-dialog:not(:has(.dashboard-celebration-replay)) .dashboard-celebration-stage { min-height: 100dvh; }
+.dashboard-celebration-stage > .celebration-card { width: 100%; max-width: 680px; padding: 14px 18px 16px; border-width: 1px; border-radius: 28px; }
+.dashboard-celebration-stage .celebration-top-ornament { width: 19px; height: 20px; margin-bottom: 6px; }
+.dashboard-celebration-stage .celebration-eyebrow { font-size: 14px; line-height: 1.35; }
+.dashboard-celebration-stage .celebration-heading h1 { font-size: clamp(26px, 2.4vw, 32px); margin: 8px auto 6px; }
+.dashboard-celebration-stage .celebration-subtitle { font-size: 18px; line-height: 1.35; }
+.dashboard-celebration-stage .celebration-artwork { width: min(100%, clamp(260px, calc((100dvh - 480px) * 1.6667), 460px)); margin: 6px auto 0; }
+.dashboard-celebration-stage .celebration-message { font-size: 14px; line-height: 1.5; margin: 4px auto 10px; }
+.dashboard-celebration-stage .celebration-date { padding: 8px 12px; border-radius: 15px; }
+.dashboard-celebration-stage .celebration-date > p { font-size: 13px; }
+.dashboard-celebration-stage .celebration-date time { font-size: 24px; }
+.dashboard-celebration-stage .celebration-date svg { width: 23px; height: 25px; }
+.dashboard-celebration-stage .celebration-animation-control { margin-top: 8px; }
+.dashboard-celebration-check { padding: 40px; text-align: center; }
+.dashboard-ack-status { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 50; width: min(90vw, 620px); padding: 14px 20px; background: #fffaf4; border: 1px solid #d8be96; border-radius: 12px; box-shadow: 0 4px 24px #56144212; color: #561442; font-size: 14px; }
+.dashboard-ack-status button { min-height: 44px; padding: 8px; text-decoration: underline; font-weight: 600; }
+.dashboard-artwork-flight { position: fixed; z-index: 90; width: 0; height: 0; transform-origin: top left; pointer-events: none; will-change: transform, opacity; }
+.dashboard-artwork-flight svg { display: block; width: 100%; height: 100%; }
+.dashboard-celebration-close, .dashboard-celebration-close::backdrop { background: transparent; }
+.dashboard-celebration-close .dashboard-celebration-stage, .dashboard-celebration-close .dashboard-celebration-controls, .dashboard-celebration-close .dashboard-celebration-replay { opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.dashboard-celebration-close .celebration-viewport-confetti { display: none; }
+.dashboard-celebration-open, .dashboard-celebration-open::backdrop { animation: celebration-surface-arrive 350ms both; }
+.dashboard-celebration-open .dashboard-celebration-stage { animation: celebration-content-arrive 240ms 350ms both; }
+.dashboard-celebration-reveal { animation: celebration-content-arrive 350ms both; }
+@keyframes celebration-surface-arrive { from { background-color: transparent; } to { background-color: #f8f5ef; } }
+@keyframes celebration-content-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media(prefers-reduced-motion: reduce) {
+  .dashboard-celebration-open, .dashboard-celebration-open::backdrop, .dashboard-celebration-open .dashboard-celebration-stage, .dashboard-celebration-reveal { animation: none; }
+  .dashboard-celebration-close .dashboard-celebration-stage, .dashboard-celebration-close .dashboard-celebration-controls, .dashboard-celebration-close .dashboard-celebration-replay { transition: none; }
+}

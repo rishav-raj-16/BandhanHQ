@@ -4,7 +4,7 @@ import { useId, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/landing/icon";
-import { ComingSoonButton, LandingInteractions } from "@/components/landing/interactions";
+import { LandingInteractions } from "@/components/landing/interactions";
 
 function WeddingArtwork() {
   const patternId = useId();
@@ -79,7 +79,7 @@ export function WelcomeScreen({ name, busy, onSignOut }: { name: string; busy: b
       <p className="welcome-badge"><span aria-hidden="true" />Welcome to BandhanHQ</p>
       <h1 id="welcome-heading">Let’s bring your wedding <span>together.</span></h1>
       <p className="welcome-intro">Your wedding planning starts here. Create your workspace, and we’ll help you bring every detail together.</p>
-      <ComingSoonButton topic="Wedding onboarding" className="button button-primary welcome-create">Create Your Wedding<Icon name="arrow" size={19} /></ComingSoonButton>
+      <Link href="/create-wedding" className="button button-primary welcome-create">Create Your Wedding<Icon name="arrow" size={19} /></Link>
       <p className="welcome-assurance"><Icon name="shield" size={16} /><span>Just a few details to get started. You can plan everything else at your own pace.</span></p>
       <div className="welcome-features">{([{ icon: "calendar", title: "Ceremonies", detail: "Every event, together" }, { icon: "people", title: "Guest lists", detail: "Your people, organized" }, { icon: "photo", title: "Celebrations", detail: "Memories in one place" }] as const).map(item => <div key={item.title}><Icon name={item.icon} size={17} /><strong>{item.title}</strong><small>{item.detail}</small></div>)}</div>
       <p className="welcome-invitation"><Icon name="mail" size={19} /><span><strong>Joining someone else’s wedding?</strong> Open the organizer invitation link shared with you.</span></p>

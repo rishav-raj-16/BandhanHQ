@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { developmentOrigins } from "../development-origins";
 
 export const SESSION_SECONDS = 7 * 24 * 60 * 60;
 export const MAX_AUTH_BODY_BYTES = 10 * 1024;
@@ -24,7 +25,7 @@ export function getAuthConfig() {
   if (process.env.NODE_ENV === "production" && origin.protocol !== "https:") {
     throw new Error("Production authentication requires HTTPS.");
   }
-  return { ...result.data, origin: origin.origin };
+  return { ...result.data, origin: origin.origin, allowedOrigins: [origin.origin, ...developmentOrigins(process.env)] };
 }
 
 export function sessionCookieName() {

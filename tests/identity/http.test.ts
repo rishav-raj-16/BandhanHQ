@@ -23,6 +23,20 @@ describe("authentication transport boundaries", () => {
     vi.stubEnv("VERCEL", "1");
     expect(() => trustedNetwork(new Request("http://localhost", { headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" } }))).toThrow();
   });
+  it("allows an explicitly configured development origin only with its matching host", () => {
+    setup();
+    vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("BANDHANHQ_ENV", "development");
+    vi.stubEnv("AUTH_DEV_ORIGINS", "http://192.168.1.25:3000");
+    const request = (origin: string, host: string) => new Request("http://localhost/api", { headers: { origin, host } });
+    expect(() => checkMutationOrigin(request("http://192.168.1.25:3000", "192.168.1.25:3000"))).not.toThrow();
+    expect(() => checkMutationOrigin(request("http://localhost:3000", "localhost:3000"))).not.toThrow();
+    for (const [origin, host] of [["http://192.168.1.25:3000", "localhost:3000"], ["http://192.168.1.26:3000", "192.168.1.26:3000"], ["http://192.168.1.25:3001", "192.168.1.25:3001"]]) {
+      expect(() => checkMutationOrigin(request(origin, host))).toThrow();
+    }
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("AUTH_ORIGIN", "https://bandhan.example");
+    expect(() => checkMutationOrigin(request("http://192.168.1.25:3000", "192.168.1.25:3000"))).toThrow();
+    expect(() => checkMutationOrigin(request("https://bandhan.example", "bandhan.example"))).not.toThrow();
+  });
   it("bounds streamed bodies even without a content-length", async () => {
     const request = new Request("http://localhost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: "x".repeat(11000) }) });
     await expect(readAuthBody(request)).rejects.toMatchObject({ status: 413 });

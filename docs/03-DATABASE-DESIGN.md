@@ -184,6 +184,8 @@ Root configuration for one wedding workspace. This document stays intentionally 
 | **Primary event invariant —** primaryEventId may be null. If non-null it must resolve to a non-deleted Event with the same weddingId. Deleting the referenced event is rejected until the primary reference is cleared or reassigned. |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 
+**Screen 2 implementation baseline (2026-10-15):** `weddingDate` represents a calendar day stored at UTC midnight and serialized as `YYYY-MM-DD`; date-only display explicitly uses UTC. This is not an event start timestamp or a selected wedding timezone. Calendar validation accepts years 0001–9999 with Gregorian leap-year rules and no past/future restriction. Workspace titles are bounded at 160 characters; couple/location display fields at 120 (JavaScript string length). Optional location stores city/region text in `primaryLocation.city` and country display text in `primaryLocation.country`. A server-generated title-derived slug plus random UUID satisfies uniqueness; no custom slug editor is introduced. `primaryEventId` remains null.
+
 ## 6.3 wedding_memberships
 
 Authoritative organizer access record. Preserves role history independently of User identity.
@@ -206,6 +208,12 @@ Authoritative organizer access record. Preserves role history independently of U
 
 | **One-wedding V1 rule —** A partial unique index on userId for ACTIVE memberships enforces one active wedding per organizer. This index is the main constraint to relax for future multi-wedding support. |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+### 6.3.1 Creator celebration — Phase B implementation, 2026-10-16
+
+Optional `creationCelebrationVersion: 1` and `creationCelebrationAcknowledgedAt: Date` live on the creator's membership. The version is explicitly inserted only with new initial Admin memberships in the existing wedding-creation transaction. It has no schema default and is never backfilled, so missing acknowledgement on legacy weddings does not enroll them. Eligibility additionally requires the current ACTIVE Admin membership and matching `Wedding.createdByUserId`; partner/Manager memberships are not enrolled.
+
+Acknowledgement is a separate atomic conditional update, scoped by server-derived wedding, user, ACTIVE status, Admin role and version. It sets the timestamp only when absent; repeated/concurrent calls preserve the first timestamp. No new collection/index or migration is required. Animation has no place in the creation transaction. Existing records remain unchanged on reads.
 
 ## 6.4 organizer_invites
 

@@ -26,14 +26,14 @@ The plan includes unique canonical email/session digest, session-user lookup/exp
 
 ## Authentication phase status
 
-Signup/login/logout, identity/session models, Argon2id, durable throttling, `/signup`, `/login`, and protected `/auth-check` are implemented. Recovery remains a coming-soon workflow. No actual dashboard/onboarding is implemented.
+Signup/login/logout, identity/session models, Argon2id, durable throttling, `/signup`, `/signin` (with `/login` compatibility redirect), and protected `/auth-check` are implemented. Wedding setup at `/create-wedding` creates the wedding and initial Admin membership, then opens the canonical `/dashboard` shell. Existing ACTIVE members bypass setup on return. `/workspace` redirects to `/dashboard`. Recovery, full-screen celebration/replay and the underlying planning modules remain unimplemented.
 
 ## Try login locally
 
 1. Keep `BANDHANHQ_ENV=development` in `.env.local`. `AUTH_ORIGIN` must match the browser origin, initially `http://localhost:3000`, without a trailing slash.
 2. A random `AUTH_RATE_LIMIT_SECRET` was generated locally without printing it. Keep it out of Git. Another checkout needs its own private random value of at least 32 characters. `.env.example` lists configurable 5/50-attempt, 900-second defaults.
 3. Run `pnpm auth:create-dev-user` in an interactive terminal. Enter name, email, and hidden password twice. Use 15–128 Unicode code points and avoid common/blocklisted passwords. No default credentials exist; existing users are never overwritten. Non-development use and credential arguments are refused.
-4. Run `pnpm dev` and open `http://localhost:3000/login`. Success opens the protected test page without requiring membership; Log Out revokes that session and returns to `/`.
+4. Run `pnpm dev` and open `http://localhost:3000/signin`. Success opens Welcome without membership or the existing workspace with ACTIVE membership. Sign Out revokes that session and returns to `/`.
 5. Missing accounts/wrong passwords share one error. Throttling requires waiting for the window; server restart does not clear durable counters. All local attempts share a network bucket.
 
 You can now create your own account through `/signup` instead of the development command. Successful signup automatically signs in and opens `/auth-check`; no wedding or role is created. Signup applies the same password policy and uses its own 5-email/20-network attempt limits per 900 seconds. Configuration names are in `.env.example`; defaults work with the existing private auth configuration. `pnpm test:db` includes real signup transactions, duplicate races, rollback and validation tests. `test:auth-http` checks the test-runtime response marker before fixture writes and verifies signup's automatically established session as well as login/logout. All automated writes are confined to the separate test database.
@@ -41,3 +41,33 @@ You can now create your own account through `/signup` instead of the development
 `pnpm test:auth-http` verifies the running Next.js HTTP flow with random credentials held only in memory. Run it with `BANDHANHQ_ENV=test` against a server also explicitly started with `BANDHANHQ_ENV=test`. It cleans up only its own test-user/session/email-counter records. Restore the normal development server afterward. Browser smoke review is separate; no Playwright framework was installed.
 
 Production still needs its separately configured database, controlled indexes, HTTPS trusted origin, ingress review, and Argon2 runtime tuning. A production build does not provision these.
+
+## Wedding setup and isolated browser QA
+
+### Local smartphone preview
+
+Keep `AUTH_ORIGIN=http://localhost:3000`. In ignored `.env.local`, optionally set `AUTH_DEV_ORIGINS` to the laptop's current exact LAN origin (`http://YOUR-LAPTOP-IP:3000`, replacing the placeholder); multiple explicit origins may be comma-separated. Start `pnpm dev --hostname 0.0.0.0 --port 3000` and use that IP-based URL on the phone while both devices share the same trusted Wi-Fi/hotspot. Localhost continues to work on the laptop. Restart after changing the address; update the setting if the laptop's LAN IP changes.
+
+The setting applies only when both `NODE_ENV=development` and `BANDHANHQ_ENV=development`. It configures Next.js development-script access and the authentication allowlist. Mutations must still have an exact allowed Origin and matching Host/port; missing, wildcard, foreign or mismatched origins are rejected. Production and automated-test runtimes ignore the additional origins. Cookies remain host-scoped, so localhost and the LAN address have independent browser sessions. This does not configure public hosting, router forwarding or production origins. Refresh previously opened phone pages after restarting so they load the now-allowed development scripts.
+
+Reference: [Next.js allowedDevOrigins](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins).
+
+`pnpm db:wedding-indexes` prints the reviewed wedding/membership/activity index plan. `pnpm db:wedding-indexes --apply` adds/verifies development indexes; add `--test` for test. Both were applied on 2026-10-15. Conflicting indexes or duplicate data stop the command; it never drops or repairs records/indexes. Run the reviewed plan before using creation in another development/test environment.
+
+`pnpm test:db` includes wedding transactions, rollback, repeat/race protection, required uniqueness constraints, current membership authorization and scoped session DTO checks, alongside authentication regressions. It serializes test files because older auth tests compare whole-collection counts. All fixture deletion remains scoped to the test run.
+
+For a browser QA server alongside the normal app, set `BANDHANHQ_ENV=test` and `AUTH_ORIGIN=http://localhost:3001` in the launching terminal only, then run `pnpm dev --port 3001`. Test previews use ignored `.next-test/` output so the normal app's `.next/` stays independent. Do not change `.env.local` or use real development/customer accounts for automated QA. Restore/unset terminal overrides when finished. Credentials and database names continue to use the existing validated configuration; no new integration settings are required.
+
+Wedding dates are date-only values, stored at UTC midnight and displayed with UTC formatting. Creation adds Wedding, creator membership with explicit initial celebration eligibility, and a required Activity together; no event, invitation, partner identity or financial records. Initial creator acknowledgement is a separate idempotent membership update, independent of animation. The Dashboard uses real saved wedding details and a permanent keepsake with Replay. Replay never changes acknowledgement. Legacy weddings skip automatic celebration and may replay voluntarily. Planning modules remain unavailable; no fake metrics are added. The old `/dashboard/celebration-preview` redirects to `/dashboard`; use Replay for repeatable visual review.
+
+## Resend connection setup — 2026-10-16
+
+1. Open `.env.local` and set `RESEND_API_KEY` to your private Resend key. Keep this file untracked; never use a `NEXT_PUBLIC_` prefix.
+2. Until you verify a domain, keep `RESEND_FROM_EMAIL="BandhanHQ <onboarding@resend.dev>"`. Resend restricts this test sender to your Resend account email address.
+3. Run `pnpm email:check` (or `node --conditions=react-server --import tsx scripts/check-email-config.ts`). This checks local settings only; it does not authenticate with Resend or send an email. Restart the development server after changing settings.
+4. For real recipients, add a domain you own in the Resend dashboard, add its required DNS records at your DNS provider, and wait for verification. Then change the sender to an address on that verified domain.
+5. For Vercel, configure the same private variables in the intended deployment environment and redeploy. Local `.env.local` does not configure Vercel.
+
+The server-only transport is `src/server/integrations/resend.ts`, using Resend's HTTPS API and native fetch without a new package. It requires a stable idempotency identity, makes one bounded request, redacts upstream errors and reports ambiguous outcomes without retrying. Provider acceptance is not delivery. Feature services must resolve authorization/recipient scope and persist send intent before using it. No public email endpoint, webhook, reset flow or invitation flow is enabled by this configuration phase. No live provider check or delivery has been verified yet.
+
+References: https://resend.com/docs/api-reference/emails/send-email and https://resend.com/docs/knowledge-base/403-error-resend-dev-domain

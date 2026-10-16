@@ -1,0 +1,157 @@
+/* Approved celebration card, isolated from application routing and persistence. */
+.celebration-card { --celebration-plum: #581746; --celebration-gold: #aa8b60; position: relative; isolation: isolate; max-width: 900px; margin: 0 auto; padding: 19px 22px 22px; overflow: hidden; border: 2px solid #b99c7b; border-radius: 38px; background: radial-gradient(ellipse at 50% 42%, #fffdf940, transparent 65%), #f8f5f0; box-shadow: 0 12px 38px #49332612; text-align: center; }
+.celebration-top-ornament { width: 25px; height: 27px; margin: 0 auto 11px; color: #b29469; }
+.celebration-top-ornament svg { width: 100%; height: 100%; }
+.celebration-eyebrow { color: var(--celebration-gold); font-family: var(--font-outfit), sans-serif; font-size: clamp(14px, 1.5vw, 18px); font-weight: 500; text-transform: uppercase; }
+.celebration-heading h1 { position: relative; z-index: 1; margin: 14px auto 10px; color: var(--celebration-plum); font-family: var(--font-celebration-heading), Georgia, serif; font-size: clamp(28px, 3.3vw, 40px); font-weight: 400; line-height: 1.18; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.celebration-subtitle { color: var(--celebration-gold); font-family: var(--font-outfit), sans-serif; font-size: clamp(17px, 1.8vw, 22px); line-height: 1.4; font-weight: 500; }
+.celebration-artwork { width: min(100%, 610px); margin: 8px auto 0; }
+.celebration-art { display: block; width: 100%; height: auto; }
+.celebration-message { max-width: 980px; margin: 5px auto 18px; font-family: var(--font-outfit), sans-serif; font-size: clamp(15px, 1.4vw, 17px); line-height: 1.5; color: #302629; text-wrap: pretty; }
+.celebration-date { padding: 10px 13px 12px; border: 1.5px solid #b79aac; border-radius: 19px; background: linear-gradient(110deg, #efe6ed99, #f2eaf0cc, #efe6ed99); color: var(--celebration-plum); }
+.celebration-date > p { font-family: var(--font-outfit), sans-serif; text-transform: uppercase; font-size: clamp(13px, 1.3vw, 16px); font-weight: 400; }
+.celebration-date > div { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 3px; }
+.celebration-date time { font-family: var(--font-outfit), sans-serif; font-size: clamp(24px, 2.6vw, 30px); font-weight: 500; line-height: 1.25; }
+.celebration-date svg { width: 29px; height: 31px; color: #b29469; flex-shrink: 0; }
+.celebration-start { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 11px 24px; margin-top: 14px; border: 1px solid #631c50; border-radius: 20px; background: linear-gradient(150deg, #6b2359, #50143e); color: #fffafc; font-family: var(--font-outfit), sans-serif; font-size: 20px; font-weight: 500; box-shadow: 0 5px 9px #40123038; }
+.celebration-start:hover { background: #50143e; }
+.celebration-start:focus-visible { outline: 3px solid #ad8855; outline-offset: 5px; }
+.celebration-bottom-sparkle { position: absolute; bottom: 55px; right: 7%; font-size: 70px; line-height: 1; color: #fffafb; opacity: .85; pointer-events: none; }
+@media (max-width: 600px) {
+  .celebration-card { border-radius: 25px; padding: 20px 16px 24px; }
+  .celebration-heading h1 { margin-top: 14px; font-size: clamp(27px, 6.5vw, 36px); }
+  .celebration-heading h1 span { display: block; margin-top: 4px; }
+  .celebration-subtitle { font-size: 18px; max-width: 280px; margin-inline: auto; }
+  .celebration-artwork { width: calc(100% + 24px); max-width: none; margin-left: -12px; margin-top: 14px; }
+  .celebration-message { font-size: 15px; margin-top: 8px; margin-bottom: 18px; }
+  .celebration-date { border-radius: 15px; padding: 13px 8px; }
+  .celebration-date time { font-size: clamp(22px, 6vw, 30px); }
+  .celebration-date svg { width: 23px; height: 25px; }
+  .celebration-start { width: min(100%, 260px); font-size: 21px; }
+}
+.celebration-heading h1 span { color: inherit; font-style: normal; }
+.celebration-heading { position: relative; }
+.celebration-heading-ornaments { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 600px) { .celebration-heading-ornaments { opacity: .5; } }
+
+/* Phase 2 ring-only motion. Inner SVG transforms retain the approved final pose. */
+.celebration-art-motion .motion-ring { transform-box: view-box; animation: celebration-ring-arrive 2s cubic-bezier(.2,.7,.2,1) both; }
+.celebration-art-motion .motion-ring-plum { --ring-entry-x: -65px; --ring-entry-turn: -18deg; transform-origin: 325px 276px; }
+.celebration-art-motion .motion-ring-gold { --ring-entry-x: 65px; --ring-entry-turn: 18deg; transform-origin: 474px 276px; }
+.celebration-art-motion .motion-ring circle { animation: celebration-band-form 1.9s ease-out both; }
+.celebration-art-motion .motion-setting, .celebration-art-motion .motion-jewel { animation: celebration-jewel-settle 1s cubic-bezier(.2,.7,.2,1) 1.45s both; }
+@keyframes celebration-ring-arrive {
+  0% { opacity: 0; transform: translate(var(--ring-entry-x), 8px) rotate(var(--ring-entry-turn)); }
+  18% { opacity: 1; }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+}
+@keyframes celebration-band-form {
+  0% { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  99% { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  100% { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
+@keyframes celebration-jewel-settle {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-art-motion .motion-ring,
+  .celebration-art-motion .motion-ring circle,
+  .celebration-art-motion .motion-setting,
+  .celebration-art-motion .motion-jewel { animation: none; }
+}
+
+/* Phase 3: a single bounded reveal and celebration, with no camera movement. */
+.celebration-art-motion .motion-bouquet { animation: celebration-bouquet-reveal 1.25s cubic-bezier(.2,.7,.2,1) 1.9s both; }
+.celebration-art-motion .motion-sparkles { transform-box: fill-box; transform-origin: center; animation: celebration-diamond-shimmer 1.1s ease-in-out 2.65s both; }
+@keyframes celebration-bouquet-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes celebration-diamond-shimmer {
+  0% { opacity: 0; transform: scale(.75); }
+  35% { opacity: 1; transform: scale(1.13); }
+  65% { opacity: .45; transform: scale(.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-art-motion .motion-bouquet,
+  .celebration-art-motion .motion-sparkles { animation: none; }
+  }
+
+/* Quiet ambient details after the entrance; static comparison stays motionless. */
+.celebration-art-motion .ambient-bouquet { transform-box: view-box; transform-origin: 400px 400px; animation: celebration-bouquet-breathe 7s ease-in-out 3.3s infinite; }
+.celebration-art-motion [data-layer="static-ornaments"] { animation: celebration-ornament-drift 6s ease-in-out 3.2s infinite; }
+.celebration-card:has(.celebration-art-motion) [data-layer="heading-hearts"] { animation: celebration-heart-float 5.5s ease-in-out 1s infinite; }
+.celebration-art-motion [data-layer="diamond-glints"] { animation: celebration-soft-glint 5s ease-in-out 4s infinite; }
+@keyframes celebration-bouquet-breathe {
+  0%, 100% { transform: rotate(-.65deg); }
+  50% { transform: rotate(.65deg); }
+}
+@keyframes celebration-ornament-drift {
+  0%, 100% { opacity: .85; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+@keyframes celebration-heart-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes celebration-soft-glint {
+  0%, 70%, 100% { opacity: .75; }
+  85% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-art-motion .ambient-bouquet,
+  .celebration-art-motion [data-layer="static-ornaments"],
+  .celebration-card:has(.celebration-art-motion) [data-layer="heading-hearts"],
+  .celebration-art-motion [data-layer="diamond-glints"] { animation: none; }
+}
+
+/* Individual stars twinkle in place; the setting and diamond never move. */
+.celebration-art-motion .diamond-twinkle { transform-box: fill-box; transform-origin: center; animation: celebration-star-twinkle 3.8s ease-in-out 3.7s infinite; }
+.celebration-art-motion .diamond-twinkle:nth-child(2) { animation-delay: 4.8s; }
+@keyframes celebration-star-twinkle {
+  0%, 65%, 100% { opacity: .7; transform: scale(.88) rotate(-5deg); filter: drop-shadow(0 0 0 transparent); }
+  82% { opacity: 1; transform: scale(1.22) rotate(5deg); filter: drop-shadow(0 0 3px #eddbb1); }
+}
+.celebration-viewport-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; user-select: none; z-index: 50; }
+.celebration-confetti-piece { position: absolute; top: -25px; opacity: 0; animation: celebration-viewport-shower linear both; }
+.confetti-shape-0 { border-radius: 2px; }
+.confetti-shape-1 { border-radius: 60% 10% 60% 10%; }
+.confetti-shape-2 { border-radius: 50%; }
+@keyframes celebration-viewport-shower {
+  0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(var(--shower-start)); }
+  8% { opacity: var(--piece-opacity); }
+  35% { transform: translate3d(var(--shower-drift-a), 36vh, 0) rotate(calc(var(--shower-start) + var(--shower-turn) * .35)); }
+  65% { transform: translate3d(var(--shower-drift-b), 72vh, 0) rotate(calc(var(--shower-start) + var(--shower-turn) * .65)); }
+  92% { opacity: var(--piece-opacity); }
+  100% { opacity: 0; transform: translate3d(var(--shower-drift), 112vh, 0) rotate(var(--shower-turn)); }
+}
+@media (max-width: 600px) { .celebration-confetti-piece:nth-child(n+113) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .celebration-art-motion .diamond-twinkle { animation: none; }
+  .celebration-viewport-confetti { display: none; }
+}
+.confetti-flutter { display: block; width: 100%; height: 100%; animation: celebration-confetti-flutter ease-in-out 6 alternate; }
+.confetti-shape-3 { border-radius: 45% 10% 10% 45%; clip-path: polygon(0 0, 100% 15%, 70% 100%, 10% 85%); }
+@keyframes celebration-confetti-flutter {
+  from { transform: rotate(-22deg) scaleX(.65); }
+  to { transform: rotate(22deg) scaleX(1); }
+}
+
+/* Reserve text layout while revealing the message alongside the rings. */
+.celebration-heading-motion h1 { animation: celebration-message-reveal 1.4s cubic-bezier(.2,.7,.2,1) .2s both; }
+.celebration-heading-motion .celebration-subtitle { animation: celebration-message-reveal 1.1s cubic-bezier(.2,.7,.2,1) 1s both; }
+@keyframes celebration-message-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-heading-motion h1,
+  .celebration-heading-motion .celebration-subtitle { animation: none; }
+}
+
+.celebration-animation-control { position: relative; z-index: 1; margin-top: 12px; }
+.celebration-animation-control button { min-height: 44px; padding: 7px 12px; border: 1px solid #d7c4cf; border-radius: 8px; background: #fffaf7; color: #6b2d5c; font-size: 12px; }
+.celebration-animation-control button:focus-visible { outline: 3px solid #ad8855; outline-offset: 3px; }

@@ -1,5 +1,9 @@
 # BandhanHQ visual design system
 
+## Approved wedding creation celebration
+
+The user approved the isolated celebration prototype and authorized transfer of its reusable visual component to local `dev` on 15 October 2026. Preserve the compact ivory rounded card, plum Bree Serif congratulatory heading, champagne accents, circular interlocking metallic rings with outward-aligned diamonds, sculpted heart, fuller botanical bouquet and date panel. Motion includes synchronized text/ring assembly, botanical reveal, diamond twinkles and organic full-viewport confetti rain. Maintain reduced-motion behavior and an accessible motion stop control. The illustration is code-native SVG; the additional heading font is locally hosted with its license. See [integration notes](CELEBRATION.md). This is approved visual design, not implementation of wedding creation or dashboard behavior.
+
 ## Protected welcome screen — Luxury Edition
 
 Approved artwork motion: the arch draws in, rings approach from opposite sides, diamond tops settle into place, and decorative details fade in last. Fine mouse pointers produce a restrained tilt and a soft gold highlight; pointer exit restores the resting position. Touch devices retain only the entrance sequence. Reduced-motion preferences disable the entrance, tilt and highlight. No animation package is used.
@@ -57,3 +61,17 @@ Retain the Stitch login split layout, warm canvas and white form card, but repla
 - Keep locally downloaded Stitch logo/photo assets. They are marketing assets, not user-uploaded private media; this does not implement or change the private S3 architecture.
 - Fonts originate from Google Fonts' Outfit and Plus Jakarta Sans distributions. Photos originate from the selected Stitch screen; the logo originates from its supplied logo asset. No stock customer identities or photographer endorsements are added.
 - Do not publish fabricated legal copy or contact addresses. Those footer destinations remain clear Coming soon placeholders.
+
+## Organizer Dashboard — Phase A, approved 2026-10-16
+
+**Combined Phase C completion:** the approved keepsake placement is retained and its Replay Celebration button is functional. Full-screen replay uses the compact approved card and one Back to Dashboard CTA, plus visible Close and Escape. Initial creators retain Start Planning. Move only the central approved SVG between full-screen artwork and the visible keepsake with a brief 650ms transform/fade; never scale the whole text/card/confetti. Use immediate reveal for reduced motion or offscreen targets, retaining scrolling on small screens. Focus starts on the modal container, returns to Replay on voluntary dismissal, and keyboard control outlines remain intact. Earlier Phase A descriptions below document that milestone, not the current replay availability.
+
+**Celebration sizing refinement — 2026-10-16:** the full-screen Dashboard celebration/review uses a compact card capped at 680px, height-aware SVG sizing capped at 460px, a 26–32px heading and readable supporting text. The single fixed Start Planning control uses 16px text and a minimum 44px touch target. Adjust presentation within the modal only; preserve SVG paths, animation timing and the small Dashboard keepsake. Fit the complete composition above the footer on typical desktop screens at normal zoom; allow vertical scrolling on phones, short windows and long dynamic content rather than shrinking text indefinitely.
+
+Use Stitch's Organizer Dashboard (`efd9471f8b4c42c08d51cb3e1cb8e760`) as the visual reference: white desktop sidebar/header, ivory content canvas, a warm wedding-identity banner, and primary/supporting content columns. Retain Royal Plum (`#6b2d5c`, deeper `#501644`) for identity/current navigation; Champagne Gold (`#795824` text, muted gold borders) for restrained accents; Outfit headings and Plus Jakarta Sans body. Do not apply generic skill palette/font substitutions to the approved brand.
+
+Use a balanced daily-workspace density, approximately 232px sidebar and 32px desktop content gutters, softly bordered 10–14px cards, and restrained shadows. Desktop header shows actual signed-in organizer context and Sign Out, without pretend search, notifications, or Quick Add. Below 1000px use a native expandable Wedding menu; below 768px use a single content column. Mobile content prioritizes events/tasks, then the static keepsake. Maintain visible keyboard focus and 44px mobile controls.
+
+Saved wedding identity/date/location and current membership role are real. Unimplemented sections explicitly say Coming soon; no sample counts, fake zeroes, invented transactions/tasks/events, functional-looking dead links, or budget caps. Finances labels have unavailable states rather than numeric values.
+
+The compact Your Beautiful Beginning keepsake sits above Guest RSVP in the desktop supporting column and after events/tasks on mobile. Reuse `CelebrationArtwork` with motion disabled, never a replacement generic icon. Replay is visibly unavailable. No full-screen celebration, confetti, perpetual motion, eligibility or acknowledgement behavior is part of this phase. Artwork/animation source remains unchanged.

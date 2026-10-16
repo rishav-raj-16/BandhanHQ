@@ -11,8 +11,9 @@ export class ProtocolError extends Error {
 }
 
 export function checkMutationOrigin(request: Request) {
-  const { origin } = getAuthConfig();
-  if (request.headers.get("origin") !== origin || request.headers.get("host") !== new URL(origin).host) {
+  const { allowedOrigins } = getAuthConfig();
+  const matched = allowedOrigins.find(origin => origin === request.headers.get("origin"));
+  if (!matched || request.headers.get("host") !== new URL(matched).host) {
     throw new ProtocolError("ORIGIN_REJECTED", 403, "This request is not allowed.");
   }
 }
