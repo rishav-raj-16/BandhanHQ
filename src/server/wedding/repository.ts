@@ -1,5 +1,5 @@
 import "server-only";
-import { type ClientSession, type Types } from "mongoose";
+import { type ClientSession, Types } from "mongoose";
 import { connectDatabase } from "../db/connection";
 import { weddingModels } from "./models";
 import type { WeddingInput } from "@/shared/wedding";
@@ -20,6 +20,21 @@ export async function findActiveMembership(userId: string, session?: ClientSessi
 export async function readWedding(scope: WeddingScope, session?: ClientSession) {
   const { Wedding } = weddingModels(await connectDatabase());
   return Wedding.findOne({ _id: scope.weddingId }).session(session ?? null).lean();
+}
+
+// Names/roles only: never return user credentials, email or invitation material.
+export async function readActiveTeam(scope: WeddingScope) {
+  const { Membership } = weddingModels(await connectDatabase());
+  return Membership.aggregate<{ _id: Types.ObjectId; userId: Types.ObjectId; role: "ADMIN" | "MANAGER"; adminSlot: "BRIDE" | "GROOM" | null; name?: string }>([
+    { $match: { weddingId: new Types.ObjectId(scope.weddingId), status: "ACTIVE" } },
+    { $sort: { role: 1, _id: 1 } },
+    { $limit: 53 }, // Two Admins plus 50 Managers and one overflow indicator.
+    { $lookup: { from: "users", let: { memberId: "$userId" }, pipeline: [
+      { $match: { $expr: { $eq: ["$_id", "$$memberId"] }, deletedAt: null } },
+      { $project: { _id: 0, name: 1 } },
+    ], as: "identity" } },
+    { $project: { _id: 1, userId: 1, role: 1, adminSlot: 1, name: { $arrayElemAt: ["$identity.name", 0] } } },
+  ]);
 }
 
 export async function insertWedding(id: Types.ObjectId, userId: string, input: WeddingInput, date: Date, slug: string, session: ClientSession) {

@@ -31,10 +31,10 @@ export function SignupForm() {
       });
       const result = await response.json();
       if (!response.ok) { setError(result.error?.message ?? "Unable to create your account. Please try again."); setBusy(false); return; }
-      form.reset(); window.location.replace("/auth-check");
+      form.reset(); window.location.replace(result.data?.redirectTo === "/join" ? "/join" : "/auth-check");
     } catch { setError("Unable to connect. Please try again."); setBusy(false); }
   }
-  return <form className="login-form signup-form" onSubmit={submit}>
+  return <form method="post" className="login-form signup-form" onSubmit={submit}>
     <div><label htmlFor="signup-name">Name</label><div className="auth-input"><Icon name="people" size={18} /><input id="signup-name" name="name" type="text" autoComplete="name" placeholder="Your name" required maxLength={100} disabled={busy} /></div></div>
     <div><label htmlFor="signup-email">Email address</label><div className="auth-input"><Icon name="mail" size={18} /><input id="signup-email" name="email" type="email" autoComplete="username" placeholder="you@example.com" required maxLength={320} disabled={busy} /></div></div>
     <PasswordField disabled={busy} />

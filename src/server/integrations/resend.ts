@@ -23,6 +23,7 @@ const messageSchema = z.object({
   to: z.email(),
   subject: z.string().min(1).max(998).regex(/^[^\r\n]+$/),
   text: z.string().min(1).max(100_000),
+  html: z.string().min(1).max(100_000).optional(),
   idempotencyKey: z.string().min(1).max(256).regex(/^[A-Za-z0-9_:/.-]+$/),
 }).strict();
 
@@ -52,7 +53,7 @@ export async function sendEmail(input: z.infer<typeof messageSchema>): Promise<{
         "Content-Type": "application/json",
         "Idempotency-Key": message.idempotencyKey,
       },
-      body: JSON.stringify({ from: config.from, to: [message.to], subject: message.subject, text: message.text }),
+      body: JSON.stringify({ from: config.from, to: [message.to], subject: message.subject, text: message.text, ...(message.html ? { html: message.html } : {}) }),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(15_000),

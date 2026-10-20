@@ -6,7 +6,7 @@ vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   let state = 0;
   return { ...actual, useEffect: mocks.effect, useRef: () => ({ current: false }), useState: (initial: unknown) => {
-    const index = state++ % 6;
+    const index = state++ % 7;
     return [index === 0 ? mocks.initialChecked() : index === 4 ? mocks.workspace : index === 5 ? mocks.userId : initial, index === 0 ? mocks.checked : index === 3 ? mocks.name : vi.fn()];
   } };
 });
@@ -181,4 +181,23 @@ it("keeps the setup draft component mounted with the same identity during blocke
   expect(blocked.type).toBe(verified.type);
   expect(blocked.props.children.type).toBe(verified.props.children.type);
   expect(blocked.props.children.key).toBe(verified.props.children.key);
+});
+
+it("revalidates Team through its private scoped read rather than redirecting members to Dashboard", async () => {
+  fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ data: { user: { id: "palak", name: "Palak" }, workspace: { id: "wedding", role: "MANAGER" }, team: { members: [], hasMoreManagers: false } } }) });
+  SessionCheck({ screen: "team" });
+  cleanup = mocks.effect.mock.calls[0][0]();
+  await vi.waitFor(() => expect(mocks.checked).toHaveBeenLastCalledWith(true));
+  expect(fetchMock).toHaveBeenCalledWith("/api/v1/team", { cache: "no-store", credentials: "same-origin" });
+  expect(replace).not.toHaveBeenCalled();
+});
+
+it("blocks Team when roster verification fails and redirects removed members to onboarding", async () => {
+  fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ data: { user: { id: "palak", name: "Palak" }, workspace: { id: "wedding" } } }) }).mockResolvedValueOnce(session());
+  SessionCheck({ screen: "team" });
+  cleanup = mocks.effect.mock.calls[0][0]();
+  await vi.waitFor(() => expect(mocks.checked).toHaveBeenLastCalledWith(false));
+  expect(mocks.checked).not.toHaveBeenCalledWith(true);
+  onLogout();
+  await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/auth-check"));
 });

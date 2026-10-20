@@ -11,6 +11,7 @@ const weddingSchema = new Schema({
   currencyCode: { type: String, required: true, default: "INR" },
   primaryEventId: { type: Schema.Types.ObjectId, default: null },
   createdByUserId: { type: Schema.Types.ObjectId, required: true },
+  organizerInvitationRevision: { type: Number },
 }, { timestamps: true, autoIndex: false, autoCreate: false, collection: "weddings" });
 
 const membershipSchema = new Schema({

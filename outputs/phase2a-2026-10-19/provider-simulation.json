@@ -1,0 +1,14 @@
+[
+  {
+    "scenario": "delivered",
+    "providerAccepted": true,
+    "providerMessageId": "01a15323-a679-7757-9b61-fdde60680c1d",
+    "realInboxDelivery": false
+  },
+  {
+    "scenario": "bounced",
+    "providerAccepted": true,
+    "providerMessageId": "01a15323-a97f-793e-bd0a-f5c8214f82cd",
+    "realInboxDelivery": false
+  }
+]

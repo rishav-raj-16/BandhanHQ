@@ -5,15 +5,18 @@ import { notifyLogout, subscribeToLogout } from "./session-notifications";
 import { WelcomeScreen } from "./welcome-screen";
 import { WeddingSetup, WeddingShell } from "@/components/wedding/wedding-screen";
 import { DashboardExperience } from "@/components/dashboard/dashboard-experience";
-import type { WeddingResult, Workspace } from "@/shared/wedding";
+import { DashboardScreen } from "@/components/dashboard/dashboard-screen";
+import { TeamContent } from "@/components/wedding/team-screen";
+import type { TeamRoster, WeddingResult, Workspace } from "@/shared/wedding";
 
-export function SessionCheck({ name = "Organizer", screen = "welcome", submitWedding }: { name?: string; screen?: "welcome" | "setup" | "dashboard"; submitWedding?: (input: unknown) => Promise<WeddingResult> } = {}) {
+export function SessionCheck({ name = "Organizer", screen = "welcome", submitWedding }: { name?: string; screen?: "welcome" | "setup" | "dashboard" | "team"; submitWedding?: (input: unknown) => Promise<WeddingResult> } = {}) {
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [currentName, setCurrentName] = useState(name);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [currentUserId, setCurrentUserId] = useState("");
+  const [team, setTeam] = useState<TeamRoster | null>(null);
   const signingOut = useRef(false);
   useEffect(() => {
     let active = true;
@@ -25,7 +28,7 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
       if (!background) setChecked(false);
       function fail() { setChecked(false); setError("Unable to verify your session. Please retry."); }
       try {
-        const response = await fetch("/api/v1/auth/session", { cache: "no-store", credentials: "same-origin" });
+        const response = await fetch(screen === "team" ? "/api/v1/team" : "/api/v1/auth/session", { cache: "no-store", credentials: "same-origin" });
         if (!active || currentRevision !== revision || signingOut.current) return;
         if (response.status === 401) { setChecked(false); window.location.replace("/signin"); return; }
         if (!response.ok) { fail(); return; }
@@ -35,8 +38,13 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
           fail(); return;
         }
         const savedWorkspace = payload.data.workspace ?? null;
-        if (savedWorkspace && screen !== "dashboard") { window.location.replace("/dashboard"); return; }
-        if (!savedWorkspace && screen === "dashboard") { window.location.replace("/auth-check"); return; }
+        const workspaceScreen = screen === "dashboard" || screen === "team";
+        if (savedWorkspace && !workspaceScreen) { window.location.replace("/dashboard"); return; }
+        if (!savedWorkspace && workspaceScreen) { setChecked(false); window.location.replace("/auth-check"); return; }
+        if (screen === "team") {
+          if (!Array.isArray(payload.data.team?.members) || typeof payload.data.team.hasMoreManagers !== "boolean") { fail(); return; }
+          setTeam(payload.data.team);
+        }
         setWorkspace(savedWorkspace);
         setCurrentUserId(payload.data.user.id ?? "");
         setCurrentName(payload.data.user.name);
@@ -51,7 +59,8 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
     window.addEventListener("pageshow", restore);
     window.addEventListener("pagehide", hide);
     window.addEventListener("focus", focus);
-    return () => { active = false; unsubscribe(); window.removeEventListener("pageshow", restore); window.removeEventListener("pagehide", hide); window.removeEventListener("focus", focus); };
+    window.addEventListener("bandhanhq:team-changed", restore);
+    return () => { active = false; unsubscribe(); window.removeEventListener("pageshow", restore); window.removeEventListener("pagehide", hide); window.removeEventListener("focus", focus); window.removeEventListener("bandhanhq:team-changed", restore); };
   }, [screen]);
   async function logout() {
     if (signingOut.current) return;
@@ -68,7 +77,7 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
     {/* Native modal dialogs must unmount when verification blocks the page;
         hiding an ancestor does not dismiss their top-layer backdrop. Keep the
         setup form mounted separately so session rechecks preserve its draft. */}
-    <div style={{ visibility: checked ? "visible" : "hidden" }} inert={!checked} aria-hidden={!checked}>{screen === "welcome" ? (checked || currentUserId) && <WelcomeScreen name={currentName} busy={busy} onSignOut={logout} /> : currentUserId && (screen === "dashboard" ? checked && workspace && <DashboardExperience key={`${currentUserId}:${workspace.id}`} userId={currentUserId} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} /> : <WeddingShell name={currentName} busy={busy} onSignOut={logout}>{screen === "setup" && submitWedding && <WeddingSetup key={currentUserId} name={currentName} submit={submitWedding} />}</WeddingShell>)}</div>
+    <div style={{ visibility: checked ? "visible" : "hidden" }} inert={!checked} aria-hidden={!checked}>{screen === "welcome" ? (checked || currentUserId) && <WelcomeScreen name={currentName} busy={busy} onSignOut={logout} /> : currentUserId && (screen === "dashboard" ? checked && workspace && <DashboardExperience key={`${currentUserId}:${workspace.id}`} userId={currentUserId} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} /> : screen === "team" ? checked && workspace && team && <DashboardScreen key={`${currentUserId}:${workspace.id}`} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} currentPage="team"><TeamContent workspace={workspace} team={team} /></DashboardScreen> : <WeddingShell name={currentName} busy={busy} onSignOut={logout}>{screen === "setup" && submitWedding && <WeddingSetup key={currentUserId} name={currentName} submit={submitWedding} />}</WeddingShell>)}</div>
     {error && <p className="auth-error welcome-error" role="alert">{error}</p>}
   </>;
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { PartnerReminder } from "./partner-reminder";
 import Link from "next/link";
-import type { Ref } from "react";
+import type { Ref, ReactNode } from "react";
 import { Icon, type IconName } from "@/components/landing/icon";
 import { CelebrationArtwork } from "@/components/celebration/celebration-artwork";
 import { coupleInitials, formatWeddingDate, type Workspace } from "@/shared/wedding";
@@ -16,12 +17,13 @@ const navigation: { title: string; items: { label: string; icon: IconName }[] }[
   { title: "Your workspace", items: [{ label: "Activity", icon: "clock" }, { label: "Settings", icon: "shield" }] },
 ];
 
-function DashboardNavigation() {
+function DashboardNavigation({ currentPage = "dashboard" }: { currentPage?: "dashboard" | "team" } = {}) {
   return <nav aria-label="Wedding navigation">
     <p className="dashboard-nav-label">Overview</p>
-    <Link href="/dashboard" className="dashboard-nav-current" aria-current="page"><span aria-hidden="true">▦</span>Dashboard</Link>
+    <Link href="/dashboard" className={currentPage === "dashboard" ? "dashboard-nav-current" : "dashboard-nav-link"} aria-current={currentPage === "dashboard" ? "page" : undefined}><span aria-hidden="true">▦</span>Dashboard</Link>
     {navigation.map(group => <div className="dashboard-nav-group" key={group.title}>
       <p className="dashboard-nav-label">{group.title}</p>
+      {group.title === "Your workspace" && <Link href="/settings/team" className={currentPage === "team" ? "dashboard-nav-current" : "dashboard-nav-link"} aria-current={currentPage === "team" ? "page" : undefined}><Icon name="people" size={17} />Your Team</Link>}
       {group.items.map(item => <span className="dashboard-nav-unavailable" aria-disabled="true" key={item.label}><Icon name={item.icon} size={17} />{item.label}<span className="dashboard-nav-soon">Soon</span></span>)}
     </div>)}
   </nav>;
@@ -34,15 +36,15 @@ function PlanningSection({ id, title, subtitle, icon, heading, description }: { 
   </section>;
 }
 
-export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, keepsakeArtRef, replayButtonRef, artworkMoving = false }: { workspace: Workspace; name: string; busy: boolean; onSignOut: () => void; onReplay?: () => void; keepsakeArtRef?: Ref<HTMLDivElement>; replayButtonRef?: Ref<HTMLButtonElement>; artworkMoving?: boolean }) {
+export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, keepsakeArtRef, replayButtonRef, artworkMoving = false, currentPage = "dashboard", children }: { workspace: Workspace; name: string; busy: boolean; onSignOut: () => void; onReplay?: () => void; keepsakeArtRef?: Ref<HTMLDivElement>; replayButtonRef?: Ref<HTMLButtonElement>; artworkMoving?: boolean; currentPage?: "dashboard" | "team"; children?: ReactNode }) {
   const location = [workspace.city, workspace.country].filter(Boolean).join(", ");
   const role = workspace.role === "ADMIN" ? `${workspace.adminSlot === "BRIDE" ? "Bride" : "Groom"} · Administrator` : "Manager";
   return <div className="dashboard-page">
-    <a className="dashboard-skip" href="#dashboard-content">Skip to dashboard content</a>
+    <a className="dashboard-skip" href="#dashboard-content">Skip to {currentPage === "team" ? "team" : "dashboard"} content</a>
     <aside className="dashboard-sidebar" aria-label="Wedding sidebar">
       <Link className="dashboard-brand" href="/#top" aria-label="BandhanHQ home"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /></Link>
       <div className="dashboard-wedding-context"><span>{coupleInitials(workspace.brideName, workspace.groomName)}</span><div><strong>{workspace.title}</strong><small>{formatWeddingDate(workspace.weddingDate)}</small></div></div>
-      <DashboardNavigation />
+      <DashboardNavigation currentPage={currentPage} />
       <p className="dashboard-sidebar-note"><Icon name="lock" size={15} />Your private wedding workspace</p>
     </aside>
     <div className="dashboard-body">
@@ -50,13 +52,14 @@ export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, ke
         <div className="dashboard-header-intro"><Link className="dashboard-mobile-brand" href="/#top" aria-label="BandhanHQ home"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} /></Link><div className="dashboard-greeting"><p>Welcome, {name}</p><span>Here’s where your wedding comes together.</span></div></div>
         <div className="dashboard-account"><span className="dashboard-account-avatar" aria-hidden="true"><Icon name="people" size={18} /></span><span className="dashboard-account-name">{name}<small>{role}</small></span><button type="button" onClick={onSignOut} disabled={busy} className="text-button dashboard-signout">{busy ? "Signing out…" : "Sign Out"}<Icon name="arrow" size={15} /></button></div>
       </header>
-      <details className="dashboard-mobile-navigation"><summary><Icon name="menu" size={20} /><span>Wedding menu</span></summary><DashboardNavigation /></details>
+      <details className="dashboard-mobile-navigation"><summary><Icon name="menu" size={20} /><span>Wedding menu</span></summary><DashboardNavigation currentPage={currentPage} /></details>
       <main className="dashboard-content" id="dashboard-content" tabIndex={-1}>
+        {children ?? <>
         <section className="dashboard-identity" aria-labelledby="dashboard-heading">
           <div className="dashboard-identity-copy"><p className="dashboard-eyebrow">Your wedding · Your people</p><h1 id="dashboard-heading">{workspace.title}</h1><p className="dashboard-couple">{workspace.brideName} &amp; {workspace.groomName}</p><div className="dashboard-identity-meta"><span><Icon name="calendar" size={17} />{formatWeddingDate(workspace.weddingDate)}</span>{location && <span className="dashboard-location"><span aria-hidden="true">◇</span>{location}</span>}</div></div>
           <div className="dashboard-identity-seal" aria-hidden="true"><span className="dashboard-seal-ornament">✧</span><strong>{coupleInitials(workspace.brideName, workspace.groomName)}</strong><span>A shared beginning</span></div>
         </section>
-        <section className="dashboard-notice" aria-label="Planning features status"><span className="dashboard-notice-icon"><Icon name="shield" size={21} /></span><div><h2>A place for every detail.</h2><p>Your wedding details are saved. Planning features are on their way.</p></div><span className="dashboard-status-label">Your workspace is ready</span></section>
+        <PartnerReminder workspace={workspace}><section className="dashboard-notice" aria-label="Planning features status"><span className="dashboard-notice-icon"><Icon name="shield" size={21} /></span><div><h2>A place for every detail.</h2><p>Your wedding details are saved. Planning features are on their way.</p></div><span className="dashboard-status-label">Your workspace is ready</span></section></PartnerReminder>
         <div className="dashboard-columns">
           <div className="dashboard-main-column">
             <PlanningSection id="events" title="Upcoming Events" subtitle="Every function, brought together" icon="calendar" heading="Make room for every celebration." description="Ceremonies, dates and venue details will come together here when event planning is available." />
@@ -71,6 +74,7 @@ export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, ke
             <PlanningSection id="activity" title="Recent Activity" subtitle="Your wedding’s shared story" icon="clock" heading="Stay connected to the details." description="Wedding updates will appear here as activity history becomes available." />
           </div>
         </div>
+        </>}
         <footer className="dashboard-footer"><span>BandhanHQ</span><span>Made for the moments that bring us together.</span></footer>
       </main>
     </div>

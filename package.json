@@ -20,7 +20,8 @@
     "db:wedding-indexes": "node --conditions=react-server --import tsx scripts/manage-wedding-indexes.ts",
     "auth:create-dev-user": "node --conditions=react-server --import tsx scripts/create-dev-organizer.ts",
     "test:db": "node --import tsx scripts/run-database-tests.ts",
-    "test:auth-http": "node --conditions=react-server --import tsx scripts/verify-auth-http.ts"
+    "test:auth-http": "node --conditions=react-server --import tsx scripts/verify-auth-http.ts",
+    "db:invitation-indexes": "node --conditions=react-server --import tsx scripts/manage-invitation-indexes.ts"
   },
   "dependencies": {
     "@next/env": "16.4.0",

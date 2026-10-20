@@ -1,0 +1,75 @@
+.team-page { max-width: 1120px; margin: auto; }
+.team-breadcrumb { display: flex; flex-wrap: wrap; gap: 9px; font-size: 11px; color: var(--muted); margin-bottom: 24px; }
+.team-breadcrumb a { color: var(--plum); text-decoration: underline; text-underline-offset: 3px; }
+.team-heading h1 { font-size: clamp(30px, 3vw, 40px); color: var(--deep-plum); line-height: 1.2; }
+.team-heading > p:not(.dashboard-eyebrow) { font-size: 14px; line-height: 1.8; color: var(--muted); margin-top: 10px; }
+.team-workspace-name { display: inline-block; font-size: 11px; color: #795824; margin-top: 14px; overflow-wrap: anywhere; }
+.team-access { display: flex; align-items: flex-start; gap: 10px; padding: 14px 18px; margin: 24px 0; background: #f5edf2; border: 1px solid #eadce4; border-radius: 10px; color: #69455c; font-size: 12px; line-height: 1.8; }
+.team-access > svg { flex-shrink: 0; margin-top: 2px; }
+.team-section { margin-top: 22px; padding: 26px; border: 1px solid #e9ded9; border-radius: 14px; background: #fff; }
+.team-section-heading { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+.team-section-heading > div { flex: 1; min-width: 0; }
+.team-section-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #fbf3e8; color: #96743c; flex-shrink: 0; }
+.team-section h2 { font-size: 22px; color: var(--deep-plum); }
+.team-section-heading p, .team-section-copy { color: var(--muted); font-size: 12px; line-height: 1.8; margin-top: 5px; }
+.team-tag { padding: 6px 9px; background: #faf4e9; color: #795824; border-radius: 5px; font-size: 10px; }
+.team-partners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+.team-partner { min-width: 0; padding: 22px; border: 1px dashed #ddcbb3; border-radius: 12px; background: #fffcf7; }
+.team-partner-joined { background: #fcf7fa; border: 1px solid #e4d0de; }
+.team-partner-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.team-monogram { width: 44px; height: 44px; display: grid; place-items: center; background: #f0e1eb; border: 1px solid #e4d0de; color: var(--plum); border-radius: 50%; font: 600 22px var(--font-outfit), sans-serif; }
+.team-status { padding: 5px 9px; border-radius: 5px; font-size: 10px; background: #f5ecdf; color: #795824; }
+.team-status-joined { background: #ecf3e8; color: #486344; }
+.team-slot { font-size: 11px; margin-top: 20px; color: #795824; }
+.team-partner h3 { font-size: 25px; color: var(--deep-plum); margin-top: 5px; overflow-wrap: anywhere; }
+.team-name-note { margin-top: 5px; color: var(--muted); font-size: 10px; }
+.team-member-details { display: flex; align-items: flex-start; gap: 8px; padding-top: 18px; margin-top: 18px; border-top: 1px solid #eadfe5; font-size: 12px; line-height: 1.8; color: #624855; overflow-wrap: anywhere; }
+.team-member-details > svg, .team-permanent svg { flex-shrink: 0; margin-top: 3px; color: #92713d; }
+.team-member-details small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+.team-you { display: inline-block; margin-left: 7px; padding: 0 6px; border-radius: 4px; background: #ede0e9; color: var(--plum); font-size: 10px; font-weight: 400; }
+.team-permanent { display: flex; gap: 6px; align-items: flex-start; font-size: 10px; line-height: 1.8; color: var(--muted); margin-top: 17px; }
+.team-partner-invite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 22px; margin-top: 20px; border-radius: 10px; background: #faf6ef; border: 1px solid #eee0ca; }
+.team-partner-invite h3 { font-size: 18px; color: var(--deep-plum); }
+.team-partner-invite p { font-size: 12px; line-height: 1.8; color: var(--muted); margin-top: 8px; }
+.team-invite-field label { display: block; font-size: 12px; margin-bottom: 8px; color: #624855; }
+.team-invite-field input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dac9ce; border-radius: 7px; background: #fffdfa; font-size: 12px; }
+.team-invite-field button { margin-top: 10px; font-size: 12px; }
+.team-page button:disabled, .team-page input:disabled { cursor: not-allowed; opacity: .65; }
+.team-secondary { background: #fffaf3; border: 1px solid #d8c5a6; color: #795824; font-size: 11px; }
+.team-empty { padding: 32px 14px 26px; text-align: center; }
+.team-empty-icon { display: inline-grid; place-items: center; width: 52px; height: 52px; border: 1px solid #eadfce; background: #fffcf7; border-radius: 16px; color: #a18454; margin-bottom: 14px; }
+.team-empty h3 { color: #624354; font-size: 18px; }
+.team-empty p { max-width: 470px; margin: 9px auto 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
+.team-unavailable, .team-footnote { display: flex; justify-content: center; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.team-unavailable { padding-top: 16px; border-top: 1px solid #eee4de; }
+.team-footnote { margin: 24px 10px 0; }
+.team-footnote svg, .team-unavailable svg { flex-shrink: 0; margin-top: 3px; }
+.team-roster { list-style: none; margin: 22px 0; padding: 0; }
+.team-roster li { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #eee4de; }
+.team-roster li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.team-roster h3 { font-size: 14px; }
+.team-roster p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.team-roster-avatar { display: grid; place-items: center; width: 38px; height: 38px; background: #f5edf2; color: var(--plum); border-radius: 50%; flex-shrink: 0; }
+.team-remove { min-height: 44px; color: #765367; font-size: 11px; }
+@media(max-width: 767px) {
+  .team-section { padding: 20px 16px; }
+  .team-partners, .team-partner-invite { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .team-partner-invite { padding: 18px 14px; }
+  .team-partner { padding: 20px 17px; }
+  .team-section-heading { gap: 10px; }
+  .team-section-heading > div { flex-basis: calc(100% - 52px); }
+  .team-section-heading > .team-tag { margin-left: 52px; }
+  .team-section h2 { font-size: 20px; }
+  .team-section-heading > button { width: 100%; }
+  .team-roster li { flex-wrap: wrap; }
+  .team-invite-field button { width: 100%; }
+  .team-heading { overflow-wrap: anywhere; }
+  .team-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+.team-invitation-list { list-style:none; padding:0; display:grid; gap:16px; margin-top:20px; }
+.team-invitation-list li { border:1px solid #e8dfd8; border-radius:14px; padding:20px; overflow-wrap:anywhere; }
+.team-invitation-list p { margin:10px 0; font-size:14px; line-height:1.6; }
+.team-invitation-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.team-invite-field { min-width:0; }
+.team-invite-field input { width:100%; }

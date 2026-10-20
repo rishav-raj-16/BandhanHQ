@@ -384,3 +384,11 @@ Added the Decision Status Legend and labelled engineering mechanisms as Proposed
 ## Revision boundary
 
 This revision preserves the twelve-section architecture, system and media diagrams, selected stack and V1 product scope. It introduces no detailed database model, transaction design or API contract. Finalized corrections reflect the v1.1 review decisions; Proposed Baselines remain subject to detailed design.
+
+## Organizer collaboration implementation refinement — 2026-10-20
+
+An invitation email uses a 256-bit fragment credential. The client removes the fragment and posts it once to a same-origin bootstrap endpoint. The server stores a separate 256-bit handoff digest, invitation digest/reference and a 30-minute expiry, and sets a host-only HttpOnly SameSite=Lax cookie (Secure/__Host- prefix in production). No raw invitation token is persisted in cookies, databases, auth redirect parameters or browser storage. A TTL index reclaims handoffs; application expiry checks remain authoritative. Public link fetching/review cannot consume an invitation.
+
+Authentication preserves this cookie and returns only fixed local destinations. Pending live context returns to /join; otherwise normal /auth-check routing applies. Explicit acceptance atomically checks intended email, live credential, expiry, current membership and Admin-slot occupancy before consuming the invitation, activating membership and recording required Activity. All lifecycle mutations and Manager removal serialize on the same wedding revision lock; unique indexes are final concurrency guards. Success clears the handoff cookie. Consumed links may identify an already-joined organizer only after matching current authorization; they cannot restore removed access. Privileged entry points continue to resolve ACTIVE membership server-side.
+
+Removal updates membership and required Activity in one transaction. A removed Manager retains their identity and can authenticate; fresh eligible acceptance reactivates their original membership row, preserving join attribution and removal/acceptance Activity. No role conversion or Admin recovery is implied. Email transmission remains post-commit through existing Resend transport; acceptance does not depend on provider-status claims.

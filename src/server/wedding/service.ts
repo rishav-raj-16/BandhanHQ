@@ -45,6 +45,22 @@ export async function getWeddingContext(token: string | undefined) {
   catch { throw new DependencyUnavailableError(); }
 }
 
+export async function getTeamContext(token: string | undefined) {
+  const user = await resolveOrganizer(token);
+  if (!user) return null;
+  const membership = await repository.findActiveMembership(user.id);
+  if (!membership) return { user, workspace: null, team: null };
+  const workspace = await workspaceFor(user.id);
+  if (!workspace || workspace.id !== membership.scope.weddingId) throw new DependencyUnavailableError();
+  const rows = await repository.readActiveTeam(membership.scope);
+  let managers = 0;
+  return { user, workspace, team: {
+    members: rows.filter(row => row.role === "ADMIN" || ++managers <= 50).map(row => ({
+      id: String(row._id), name: row.name ?? null, role: row.role, adminSlot: row.adminSlot, isYou: String(row.userId) === user.id,
+    })), hasMoreManagers: managers > 50,
+  } };
+}
+
 export async function createWedding(token: string | undefined, input: unknown) {
   const user = await resolveOrganizer(token);
   if (!user) throw new AuthError("SESSION_REQUIRED", 401, "Please sign in to continue.");

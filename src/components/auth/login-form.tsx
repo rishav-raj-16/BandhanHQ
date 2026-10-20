@@ -23,10 +23,10 @@ export function LoginForm() {
       const result = await response.json();
       if (!response.ok) { setError(result.error?.message ?? "Sign-in is temporarily unavailable."); setBusy(false); return; }
       form.reset();
-      window.location.replace("/auth-check");
+      window.location.replace(result.data?.redirectTo === "/join" ? "/join" : "/auth-check");
     } catch { setError("Unable to connect. Please try again."); setBusy(false); }
   }
-  return <form className="login-form" onSubmit={submit}>
+  return <form method="post" className="login-form" onSubmit={submit}>
     <div><label htmlFor="login-email">Email address</label><div className="auth-input"><Icon name="mail" size={18} /><input id="login-email" name="email" type="email" autoComplete="username" placeholder="you@example.com" required maxLength={320} disabled={busy} /></div></div>
     <div><div className="auth-label-row"><label htmlFor="login-password">Password</label><ComingSoonButton topic="Password recovery" className="auth-forgot">Forgot password?</ComingSoonButton></div><div className="auth-input"><Icon name="lock" size={18} /><input id="login-password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" required disabled={busy} placeholder="Enter your password" /><button type="button" className="password-toggle" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible}>{visible ? "Hide" : "Show"}</button></div></div>
     {error && <p id="login-error" className="auth-error" role="alert">{error}</p>}

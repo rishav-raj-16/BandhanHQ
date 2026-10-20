@@ -1,0 +1,34 @@
+[
+  {
+    "role": "ADMIN",
+    "adminSlot": "BRIDE",
+    "invitationStatus": "REVOKED",
+    "providerMetadataHTTP": 401,
+    "lastEvent": "unavailable",
+    "humanInboxReceipt": "not_confirmed"
+  },
+  {
+    "role": "ADMIN",
+    "adminSlot": "BRIDE",
+    "invitationStatus": "PENDING",
+    "providerMetadataHTTP": 401,
+    "lastEvent": "unavailable",
+    "humanInboxReceipt": "not_confirmed"
+  },
+  {
+    "role": "ADMIN",
+    "adminSlot": "GROOM",
+    "invitationStatus": "REVOKED",
+    "providerMetadataHTTP": 401,
+    "lastEvent": "unavailable",
+    "humanInboxReceipt": "not_confirmed"
+  },
+  {
+    "role": "MANAGER",
+    "adminSlot": null,
+    "invitationStatus": "PENDING",
+    "providerMetadataHTTP": 401,
+    "lastEvent": "unavailable",
+    "humanInboxReceipt": "not_confirmed"
+  }
+]

@@ -339,6 +339,8 @@ This document defines request contracts, interaction surfaces, authorization, va
 
 ## 7.2 Organizer invitation routes
 
+**Your Team Phase 1 implementation (2026-10-19):** read-only `GET /api/v1/team` derives identity and ACTIVE wedding scope from the organizer cookie, ignores client wedding/role claims and returns the existing user/workspace context plus a names/roles-only `team` projection. Anonymous requests return 401; an authenticated user without ACTIVE membership receives null workspace/team so the protected page returns to Welcome. The response is private/no-store; no invitation email, credential, delivery detail or identity credential fields are included for either role. The roster contains the two Admin positions' active members and at most 50 Managers, with an explicit overflow indicator. Additional roster-page navigation is not implemented in Phase 1. No mutation routes from the table below are enabled by this phase.
+
 
 | **Operation**                 | **Method + proposed path**                 | **Auth**                              | **Key validation**                                                                |
 |-------------------------------|--------------------------------------------|---------------------------------------|-----------------------------------------------------------------------------------|
@@ -1012,3 +1014,21 @@ The same-origin organizer setup uses the `submitWedding` Server Action at `/crea
 - 4\. This API Design v1.0 (request and interaction contracts).
 
 - 5\. Low-Level Design (next document; implementation structure).
+
+## Phase 2A organizer invitation implementation — 2026-10-19
+
+GET /api/v1/organizer-invites returns Admin-only invitation DTOs, 20 rows per page, descending ObjectId cursor, nextCursor. POST accepts strict {kind: PARTNER|MANAGER,email,operationId: UUID}; PATCH accepts strict {action: REVOKE|REISSUE,id,operationId: UUID}. No client role, Admin slot, wedding or inviter claim is accepted. All operations derive identity and current ACTIVE Admin membership server-side; targets are wedding-scoped, other-wedding IDs return 404. Cookie mutations enforce the existing exact Origin/Host policy and 10 KiB JSON bound. Responses are private/no-store and contain no tokens or provider diagnostics. Pending email and Admin slot duplicates return conflict. Identical issuance retries return the durable result without another provider call; conflicting reissues require refresh.
+
+Emails link to /join#<credential>. The fragment avoids HTTP URL/referrer token exposure. The client removes it with replaceState before a same-origin POST /api/v1/organizer-invites/preview; that endpoint returns generic validity only and does not consume the credential, disclose invitation details, hand off authentication or activate membership. It checks authoritative status and expiresAt. Reloading the cleaned URL requires reopening the email. No analytics/external resources are introduced.
+
+Send result messaging separates provider acceptance, definite request failure, unknown outcome and inability to persist an outcome. No webhook/delivery claim or automatic retry is added. Reissue is an explicit replacement send, invalidating the predecessor even when the new send fails. Manager membership removal and invitation acceptance remain unavailable. All 32 real database integration tests and real HTTP authorization regressions passed after Atlas IP access was corrected. The user subsequently approved retaining the default testing sender and sending only to the provider-identified account mailbox in addition to the original explicit allowlist. Four controlled invitation requests were accepted. Recipients are plain validated email addresses, not display-name wrappers. Human inbox receipt is unconfirmed; no DELIVERED state or broader API-key permissions were added. No custom domain is required at this development checkpoint.
+
+## Organizer collaboration routes — approved 2026-10-20
+
+- POST /api/v1/organizer-invites/handoff: strict {token}; network throttle, exact Origin/Host validation, 30-minute digest-backed HttpOnly handoff cookie; fixed /join destination. No membership mutation.
+- GET /api/v1/organizer-invites/review: cookie-derived private review, including safe signin/wrong-account/other-wedding/occupied/already-joined/ready states. Unavailable credentials return generic 410.
+- POST /api/v1/organizer-invites/accept: strict empty JSON object, authenticated intended email, cookie credential and exact same-origin mutation. Atomic explicit activation; fixed /dashboard destination. Clears handoff only on success. Idempotent accepted replay requires current matching ACTIVE membership.
+- DELETE /api/v1/team/managers/[id]: exact same-origin and ACTIVE Admin authorization, trusted wedding scope; immutable Admin protection, cross-wedding 404, idempotent Manager removal.
+- GET /api/v1/team/partner: ACTIVE Admin-only opposite-slot reminder state; no client wedding/role authority.
+
+All responses are private/no-store with no-referrer. Acceptance is limited to 10 attempts per user/15 minutes, removal 20 and bootstrap 30 per trusted network; existing durable invite/auth limits remain. Conflicts use 409, wrong email/role 403, missing session 401 and unavailable credential 410. Internal/provider errors are sanitized. Auth signup/login return fixed /join only while the cookie references a live pending invitation; ordinary flows retain /auth-check. Client redirect inputs are never followed.

@@ -32,6 +32,9 @@ export type Workspace = {
   creationCelebrationPending?: boolean;
 };
 
+export type TeamMember = { id: string; name: string | null; role: "ADMIN" | "MANAGER"; adminSlot: "BRIDE" | "GROOM" | null; isYou: boolean };
+export type TeamRoster = { members: TeamMember[]; hasMoreManagers: boolean };
+
 export function formatWeddingDate(value: string) {
   const date = calendarDate(value);
   return date ? new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date) : "Date not selected";

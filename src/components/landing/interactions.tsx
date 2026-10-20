@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { LandingAccountLink, LandingSessionProvider, LandingSignInLink } from "./session-links";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icon";
 
@@ -11,11 +11,11 @@ export function LandingInteractions({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState("Your wedding workspace");
   function open(nextTopic: string) { setTopic(nextTopic); dialog.current?.showModal(); }
-  return <ComingSoonContext.Provider value={open}>{children}
+  return <LandingSessionProvider><ComingSoonContext.Provider value={open}>{children}
     <dialog ref={dialog} className="coming-soon" aria-labelledby="coming-soon-title" aria-describedby="coming-soon-description" onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
       <div className="dialog-content"><button className="icon-button dialog-close" aria-label="Close dialog" onClick={() => dialog.current?.close()}><Icon name="close" /></button><span className="icon-tile"><Icon name="calendar" size={28} /></span><p className="eyebrow">A little more to look forward to</p><h2 id="coming-soon-title">{topic} is coming soon.</h2><p id="coming-soon-description">We’re bringing BandhanHQ to life, one thoughtful detail at a time. For now, explore what your shared wedding workspace will look like.</p><button className="button button-primary" onClick={() => dialog.current?.close()}>Keep exploring <Icon name="arrow" /></button></div>
     </dialog>
-  </ComingSoonContext.Provider>;
+  </ComingSoonContext.Provider></LandingSessionProvider>;
 }
 
 export function ComingSoonButton({ children, topic = "Your wedding workspace", className = "button button-primary" }: { children: ReactNode; topic?: string; className?: string }) {
@@ -26,7 +26,7 @@ export function ComingSoonButton({ children, topic = "Your wedding workspace", c
 const navigation = [["Features", "features"], ["How It Works", "how-it-works"], ["Guest Experience", "guest-experience"], ["Finance", "finance"]] as const;
 export function LandingHeader() {
   const [expanded, setExpanded] = useState(false);
-  return <header className="site-header"><div className="container header-inner"><a href="#top" aria-label="BandhanHQ home" className="brand"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /><span>Where every wedding comes together</span></a><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}</nav><div className="header-actions"><Link href="/signin" className="text-button login-link">Sign In</Link><Link href="/signup" className="button button-primary header-cta">Start Your Wedding</Link><button className="icon-button menu-button" aria-label={expanded ? "Close navigation" : "Open navigation"} aria-expanded={expanded} aria-controls="mobile-navigation" onClick={() => setExpanded(!expanded)}><Icon name={expanded ? "close" : "menu"} /></button></div></div>{expanded && <nav id="mobile-navigation" className="mobile-nav container" aria-label="Mobile navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id} onClick={() => setExpanded(false)}>{label}</a>)}<Link href="/signin" className="text-button" onClick={() => setExpanded(false)}>Sign In</Link></nav>}</header>;
+  return <header className="site-header"><div className="container header-inner"><a href="#top" aria-label="BandhanHQ home" className="brand"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /><span>Where every wedding comes together</span></a><nav className="desktop-nav" aria-label="Main navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}</nav><div className="header-actions"><LandingSignInLink className="text-button login-link" /><LandingAccountLink className="button button-primary header-cta" arrow={false} /><button className="icon-button menu-button" aria-label={expanded ? "Close navigation" : "Open navigation"} aria-expanded={expanded} aria-controls="mobile-navigation" onClick={() => setExpanded(!expanded)}><Icon name={expanded ? "close" : "menu"} /></button></div></div>{expanded && <nav id="mobile-navigation" className="mobile-nav container" aria-label="Mobile navigation">{navigation.map(([label, id]) => <a href={`#${id}`} key={id} onClick={() => setExpanded(false)}>{label}</a>)}<LandingSignInLink className="text-button" onClick={() => setExpanded(false)} /><LandingAccountLink className="text-button" arrow={false} onClick={() => setExpanded(false)} /></nav>}</header>;
 }
 
 const photos = [

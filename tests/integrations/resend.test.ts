@@ -27,6 +27,8 @@ it("uses the server sender, stable identity, and no cache; rejects invalid input
   expect(request.cache).toBe("no-store");
   expect(request.redirect).toBe("error");
   expect(JSON.parse(request.body).from).toBe("BandhanHQ <onboarding@resend.dev>");
+  expect(JSON.parse(request.body).to).toEqual(["owner@example.com"]);
+  await expect(sendEmail({ ...message, to: "Owner <owner@example.com>" })).rejects.toThrow("Invalid email");
   await expect(sendEmail({ ...message, subject: "Hi\r\nBcc: anyone@example.com" })).rejects.toThrow("Invalid email");
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
