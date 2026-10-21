@@ -23,7 +23,11 @@ export function parseDatabaseConfig(env: Record<string, string | undefined>): Da
     throw new Error(`Invalid database configuration. Check: ${names.join(", ")}.`);
   }
   const values = result.data;
-  if (values.BANDHANHQ_ENV === "production" || env.NODE_ENV === "production") {
+  // Explicit portfolio-demo exception approved by the owner. Never infer this
+  // from a build or silently repoint automated tests at the shared database.
+  const vercelDevelopmentDemo = values.BANDHANHQ_ENV === "development"
+    && env.VERCEL === "1" && env.BANDHANHQ_VERCEL_DEV_DATABASE === "true";
+  if (values.BANDHANHQ_ENV === "production" || (env.NODE_ENV === "production" && !vercelDevelopmentDemo)) {
     throw new Error("This development database foundation is not configured for production.");
   }
   if (values.MONGODB_DEV_DATABASE === values.MONGODB_TEST_DATABASE) {

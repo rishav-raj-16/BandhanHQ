@@ -27,4 +27,21 @@ describe("database environment isolation", () => {
     expect(() => parseDatabaseConfig({ ...env, MONGODB_URI: "secret-invalid-value" })).toThrow("MONGODB_URI");
     expect(() => parseDatabaseConfig({ ...env, MONGODB_URI: "secret-invalid-value" })).not.toThrow("secret-invalid-value");
   });
+  it("allows the explicitly approved Vercel demo to use the current development database", () => {
+    expect(parseDatabaseConfig({ ...env, NODE_ENV: "production", VERCEL: "1", BANDHANHQ_VERCEL_DEV_DATABASE: "true" })).toMatchObject({ environment: "development", database: "bandhanhq_dev" });
+  });
+  it.each([
+    { VERCEL: "1" },
+    { VERCEL: "1", BANDHANHQ_VERCEL_DEV_DATABASE: "false" },
+    { BANDHANHQ_VERCEL_DEV_DATABASE: "true" },
+    { VERCEL: "1", BANDHANHQ_VERCEL_DEV_DATABASE: "true", BANDHANHQ_ENV: "test" },
+    { VERCEL: "1", BANDHANHQ_VERCEL_DEV_DATABASE: "true", BANDHANHQ_ENV: "production" },
+  ])("keeps production blocked without the exact Vercel development-demo opt-in: %j", extra => {
+    expect(() => parseDatabaseConfig({ ...env, NODE_ENV: "production", ...extra })).toThrow("not configured for production");
+  });
+  it("does not let the demo flag bypass automated-test or database-isolation guards", () => {
+    const demo = { ...env, VERCEL: "1", BANDHANHQ_VERCEL_DEV_DATABASE: "true" };
+    expect(() => parseDatabaseConfig({ ...demo, NODE_ENV: "test" })).toThrow("explicitly select");
+    expect(() => parseDatabaseConfig({ ...demo, NODE_ENV: "production", MONGODB_TEST_DATABASE: env.MONGODB_DEV_DATABASE })).toThrow("must be different");
+  });
 });

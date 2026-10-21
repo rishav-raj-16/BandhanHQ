@@ -1,6 +1,6 @@
 # BandhanHQ Project Status
 
-Last updated: 2026-10-20
+Last updated: 2026-10-21
 
 ## Purpose and maintenance
 
@@ -20,6 +20,12 @@ The milestone entries below summarize work completed before this document was cr
 - Atlas TLS/connectivity failure during Phase 2A was resolved after the changed internet IP was allowed by the user. Minimal connectivity and real integration suites subsequently succeeded. TLS, credentials and connection strings were not weakened/changed. Final implementation evidence remains 210 local tests, 43 Atlas tests, lint/typecheck/build, HTTP and browser verification in outputs/collaboration-2026-10-20/REPORT.md. This documentation/push checkpoint changes no application behavior; those checks are recorded as prior completed runs, not newly rerun here.
 - Remaining review work: confirm the latest email actually arrives, complete eligible received-email new-user/existing-user journeys in the authorized isolated environment, and reconcile/finish independent QA before formally closing the milestone. Check the recipient’s current account/membership first; never delete a real account or remove an Admin to recycle it. Only one ACTIVE wedding per organizer remains enforced. Production email-domain setup and actual production readiness remain later work.
 - Continue updating this file alongside meaningful implementation, QA findings, verified fixes and explicit pauses, with dates and evidence links. Preserve historical failures and resolutions; distinguish implemented features, automated evidence, browser observations, provider acceptance and human delivery confirmation.
+
+## Vercel portfolio deployment in progress — 2026-10-21
+
+- User authorized a Vercel portfolio/demo deployment and explicitly chose the existing development Atlas database unchanged, rejecting a new demo database. Chrome is now connected and the user is signed into the Vercel Hobby workspace. The project has not yet been deployed in this checkpoint.
+- Existing code deliberately blocked all production-runtime database access. Added a narrowly gated Vercel/development opt-in (BANDHANHQ_VERCEL_DEV_DATABASE=true) and isolation regression tests. Default production refusal, automated-test isolation, TLS, HTTPS/Secure cookies, authorization and current Resend restrictions remain. No database was created, reset or copied. Verification: 217 local tests, lint and production build/typecheck passed. A read-only connection under the explicit production-runtime opt-in verified the existing development database and all required auth/wedding/invitation/handoff indexes. Remote Vercel-to-Atlas connectivity and live HTTPS smoke checks remain unverified.
+- No custom domain or new email provider is required. Actual email delivery remains unconfirmed; only the existing approved mailbox may receive live development invitations. No Atlas network/security change is authorized by the demo database decision.
 
 ## Current state
 
