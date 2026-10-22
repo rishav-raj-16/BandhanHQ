@@ -60,6 +60,12 @@ For a browser QA server alongside the normal app, set `BANDHANHQ_ENV=test` and `
 
 Wedding dates are date-only values, stored at UTC midnight and displayed with UTC formatting. Creation adds Wedding, creator membership with explicit initial celebration eligibility, and a required Activity together; no event, invitation, partner identity or financial records. Initial creator acknowledgement is a separate idempotent membership update, independent of animation. The Dashboard uses real saved wedding details and a permanent keepsake with Replay. Replay never changes acknowledgement. Legacy weddings skip automatic celebration and may replay voluntarily. Planning modules remain unavailable; no fake metrics are added. The old `/dashboard/celebration-preview` redirects to `/dashboard`; use Replay for repeatable visual review.
 
+## Current domain and sender — 2026-10-22
+
+The hosted portfolio demo now uses `https://bandhanhq.online` as `AUTH_ORIGIN` and `BandhanHQ <invitations@bandhanhq.online>` as `RESEND_FROM_EMAIL`. Resend verified the owned domain after its dashboard-provided DKIM TXT and sending CNAME records were published in Hostinger; receiving is disabled. The root A record points at Vercel's supplied `216.198.79.1`; `www` redirects to the root. Retain Hostinger nameservers and the existing database/demo opt-in. Future DNS edits must use the service's current required values rather than copying historical generic records.
+
+Local `.env.local` retains its localhost origin and now uses the verified sender. The existing explicit `INVITE_TEST_RECIPIENTS` allowlist still applies: domain verification lifts the provider's default-sender restriction, not the application's controlled-development recipient check. Add only authorized controlled test addresses; do not disable recipient, role, tenant, throttle or token safeguards. Branded token-free tests to both previously approved mailboxes show provider Delivered; actual inbox receipt remains subject to human confirmation. No inbound mailbox was provisioned. See `outputs/domain-setup-2026-10-22/REPORT.md` for current verification. The dated setup notes below preserve historical states.
+
 ## Resend connection setup — 2026-10-16
 
 1. Open `.env.local` and set `RESEND_API_KEY` to your private Resend key. Keep this file untracked; never use a `NEXT_PUBLIC_` prefix.

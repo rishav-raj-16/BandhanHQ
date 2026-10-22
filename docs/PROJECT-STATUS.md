@@ -1,6 +1,6 @@
 # BandhanHQ Project Status
 
-Last updated: 2026-10-21
+Last updated: 2026-10-22
 
 ## Purpose and maintenance
 
@@ -9,6 +9,16 @@ This document records development progress, completed milestones, verification, 
 Update this document alongside meaningful implementation changes or important changes in work status. Distinguish approved designs, implemented work, and verified behavior. Record only checks actually performed; do not treat a UI preview as a completed backend feature.
 
 The milestone entries below summarize work completed before this document was created. Their recording date is not necessarily their original implementation date.
+
+## Custom domain and branded sending — 2026-10-22
+
+- Owner purchased `bandhanhq.online` through Hostinger and authorized connecting it to the existing Vercel project and Resend. This supersedes the earlier decision to postpone domain setup. Existing shared development database and demo infrastructure remain unchanged.
+- Connected apex domain to Vercel Production using the exact dashboard-provided A target `216.198.79.1`; retained Hostinger nameservers. Both apex and `www` show Valid Configuration with HTTPS. `www` and the old `bandhan-hq.vercel.app` address redirect to the apex (307; old-address path preservation verified). Hosted `AUTH_ORIGIN` is now `https://bandhanhq.online`, and `RESEND_FROM_EMAIL` is `BandhanHQ <invitations@bandhanhq.online>`. Redeployment `94rSC77qf6wxWSuH4aeifUEPQvJU` is Ready from unchanged application source `37cc18e`.
+- After separate action-time approval for sending authority, published Resend's exact DKIM TXT and two sending CNAME records plus initial monitoring-only DMARC. Resend reports Verified. Receiving remains disabled; this configures outbound sending, not an email inbox. No API-key permissions, Atlas rules or credentials changed.
+- Both previously approved controlled Gmail recipients remain explicitly allowlisted; verification does not remove application recipient restrictions or authorize arbitrary live test recipients. Two token-free branded development/test messages were accepted, including the non-account-owner recipient that previously failed. The Resend dashboard reports Delivered for both; human inbox receipt remains unconfirmed. Earlier invitation messages also now show provider Delivered, distinct from human confirmation.
+- Initial sandbox transport calls returned unknown. Checked the provider dashboard before retrying outside the network sandbox using the same stable idempotency keys; no blind automatic retry or new send identities. Full outcome details, public DNS evidence and screenshots: `outputs/domain-setup-2026-10-22/REPORT.md`.
+- Live custom-domain checks passed: HTTPS landing, www redirect, existing disposable account login, Secure/HttpOnly/SameSite cookie, session/Dashboard/Team reads with private caching, foreign-origin denial, logout and revoked-session rejection. No user, wedding or membership created by this verification. No invitation issued/accepted during domain setup; feature tests remain prior evidence. No application behavior/schema changes or full database regression suite were needed.
+- Local ignored sender configuration and deployment-settings snapshot were updated; local `AUTH_ORIGIN` stays localhost. On 2026-10-22 the owner authorized committing and pushing this domain-setup documentation/evidence checkpoint to `dev`; Git remote verification establishes publication.
 
 ## Review and push checkpoint — 2026-10-20
 
