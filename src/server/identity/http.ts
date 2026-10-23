@@ -30,12 +30,12 @@ export function trustedNetwork(request: Request) {
   return value.toLowerCase();
 }
 
-export async function readAuthBody(request: Request): Promise<unknown> {
+export async function readJsonBody(request: Request, maxBytes: number): Promise<unknown> {
   if (!/^application\/json(?:;|$)/i.test(request.headers.get("content-type") ?? "")) {
     throw new ProtocolError("UNSUPPORTED_MEDIA_TYPE", 415, "Use a JSON request body.");
   }
   const length = request.headers.get("content-length");
-  if (length && (!/^\d+$/.test(length) || Number(length) > MAX_AUTH_BODY_BYTES)) {
+  if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) {
     throw new ProtocolError("PAYLOAD_TOO_LARGE", 413, "Request body is too large.");
   }
   const reader = request.body?.getReader();
@@ -47,7 +47,7 @@ export async function readAuthBody(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_AUTH_BODY_BYTES) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw new ProtocolError("PAYLOAD_TOO_LARGE", 413, "Request body is too large.");
       }
@@ -56,6 +56,10 @@ export async function readAuthBody(request: Request): Promise<unknown> {
     try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks))); }
     catch { throw new ProtocolError("INVALID_REQUEST", 400, "The request body is not valid JSON."); }
   } finally { reader.releaseLock(); }
+}
+
+export function readAuthBody(request: Request): Promise<unknown> {
+  return readJsonBody(request, MAX_AUTH_BODY_BYTES);
 }
 
 export function privateResponse(data: unknown, status = 200) {

@@ -1,5 +1,13 @@
 # BandhanHQ visual design system
 
+## Live Streams — central organizer setup, 2026-10-23
+
+Use the existing Dashboard navigation and ivory/plum/gold palette at `/live-streams`. A clear event selector and optional YouTube fields sit beside a compact explanation of broadcast setup and event-based privacy; stack them on mobile. Configured-link cards show event attribution and Open YouTube/Manage actions, never pretend Live or Broadcasting status. Load more events explicitly rather than hiding pagination. Create/Edit Event no longer contains YouTube inputs. Existing event details may show a saved stream; sidebar Live Streams is the setup destination. No external video/embed is loaded automatically.
+
+## Events — approved scope, 2026-10-23
+
+Reuse the Dashboard frame and active Events navigation. Ivory/plum/champagne surfaces contain a chronological two-column card list (one on phones), intentional empty state and inline create/edit/details panels. Use existing local fonts, visible labels, named deletion confirmation, manual status badges, Primary badge/explanation, date/time-zone labels and honest future Guest integration copy. No stock event counts or fake cover photos. Use 44px controls, visible keyboard focus, responsive wrapping and clear save/error feedback. Guest venue privacy is explained without implying an anonymous public event page.
+
 ## Approved wedding creation celebration
 
 The user approved the isolated celebration prototype and authorized transfer of its reusable visual component to local `dev` on 15 October 2026. Preserve the compact ivory rounded card, plum Bree Serif congratulatory heading, champagne accents, circular interlocking metallic rings with outward-aligned diamonds, sculpted heart, fuller botanical bouquet and date panel. Motion includes synchronized text/ring assembly, botanical reveal, diamond twinkles and organic full-viewport confetti rain. Maintain reduced-motion behavior and an accessible motion stop control. The illustration is code-native SVG; the additional heading font is locally hosted with its license. See [integration notes](CELEBRATION.md). This is approved visual design, not implementation of wedding creation or dashboard behavior.

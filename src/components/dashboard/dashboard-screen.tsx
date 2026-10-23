@@ -17,14 +17,14 @@ const navigation: { title: string; items: { label: string; icon: IconName }[] }[
   { title: "Your workspace", items: [{ label: "Activity", icon: "clock" }, { label: "Settings", icon: "shield" }] },
 ];
 
-function DashboardNavigation({ currentPage = "dashboard" }: { currentPage?: "dashboard" | "team" } = {}) {
+function DashboardNavigation({ currentPage = "dashboard" }: { currentPage?: "dashboard" | "team" | "events" | "live-streams" } = {}) {
   return <nav aria-label="Wedding navigation">
     <p className="dashboard-nav-label">Overview</p>
     <Link href="/dashboard" className={currentPage === "dashboard" ? "dashboard-nav-current" : "dashboard-nav-link"} aria-current={currentPage === "dashboard" ? "page" : undefined}><span aria-hidden="true">▦</span>Dashboard</Link>
     {navigation.map(group => <div className="dashboard-nav-group" key={group.title}>
       <p className="dashboard-nav-label">{group.title}</p>
       {group.title === "Your workspace" && <Link href="/settings/team" className={currentPage === "team" ? "dashboard-nav-current" : "dashboard-nav-link"} aria-current={currentPage === "team" ? "page" : undefined}><Icon name="people" size={17} />Your Team</Link>}
-      {group.items.map(item => <span className="dashboard-nav-unavailable" aria-disabled="true" key={item.label}><Icon name={item.icon} size={17} />{item.label}<span className="dashboard-nav-soon">Soon</span></span>)}
+      {group.items.map(item => item.label === "Events" || item.label === "Live Streams" ? <Link href={item.label === "Events" ? "/events" : "/live-streams"} key={item.label} className={currentPage === (item.label === "Events" ? "events" : "live-streams") ? "dashboard-nav-current" : "dashboard-nav-link"} aria-current={currentPage === (item.label === "Events" ? "events" : "live-streams") ? "page" : undefined}><Icon name={item.icon} size={17} />{item.label}</Link> : <span className="dashboard-nav-unavailable" aria-disabled="true" key={item.label}><Icon name={item.icon} size={17} />{item.label}<span className="dashboard-nav-soon">Soon</span></span>)}
     </div>)}
   </nav>;
 }
@@ -36,14 +36,13 @@ function PlanningSection({ id, title, subtitle, icon, heading, description }: { 
   </section>;
 }
 
-export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, keepsakeArtRef, replayButtonRef, artworkMoving = false, currentPage = "dashboard", children }: { workspace: Workspace; name: string; busy: boolean; onSignOut: () => void; onReplay?: () => void; keepsakeArtRef?: Ref<HTMLDivElement>; replayButtonRef?: Ref<HTMLButtonElement>; artworkMoving?: boolean; currentPage?: "dashboard" | "team"; children?: ReactNode }) {
+export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, keepsakeArtRef, replayButtonRef, artworkMoving = false, currentPage = "dashboard", children }: { workspace: Workspace; name: string; busy: boolean; onSignOut: () => void; onReplay?: () => void; keepsakeArtRef?: Ref<HTMLDivElement>; replayButtonRef?: Ref<HTMLButtonElement>; artworkMoving?: boolean; currentPage?: "dashboard" | "team" | "events" | "live-streams"; children?: ReactNode }) {
   const location = [workspace.city, workspace.country].filter(Boolean).join(", ");
   const role = workspace.role === "ADMIN" ? `${workspace.adminSlot === "BRIDE" ? "Bride" : "Groom"} · Administrator` : "Manager";
   return <div className="dashboard-page">
-    <a className="dashboard-skip" href="#dashboard-content">Skip to {currentPage === "team" ? "team" : "dashboard"} content</a>
+    <a className="dashboard-skip" href="#dashboard-content">Skip to {currentPage} content</a>
     <aside className="dashboard-sidebar" aria-label="Wedding sidebar">
       <Link className="dashboard-brand" href="/#top" aria-label="BandhanHQ home"><Image src="/landing/bandhanhq-logo.png" alt="BandhanHQ" width={705} height={195} priority /></Link>
-      <div className="dashboard-wedding-context"><span>{coupleInitials(workspace.brideName, workspace.groomName)}</span><div><strong>{workspace.title}</strong><small>{formatWeddingDate(workspace.weddingDate)}</small></div></div>
       <DashboardNavigation currentPage={currentPage} />
       <p className="dashboard-sidebar-note"><Icon name="lock" size={15} />Your private wedding workspace</p>
     </aside>
@@ -62,7 +61,7 @@ export function DashboardScreen({ workspace, name, busy, onSignOut, onReplay, ke
         <PartnerReminder workspace={workspace}><section className="dashboard-notice" aria-label="Planning features status"><span className="dashboard-notice-icon"><Icon name="shield" size={21} /></span><div><h2>A place for every detail.</h2><p>Your wedding details are saved. Planning features are on their way.</p></div><span className="dashboard-status-label">Your workspace is ready</span></section></PartnerReminder>
         <div className="dashboard-columns">
           <div className="dashboard-main-column">
-            <PlanningSection id="events" title="Upcoming Events" subtitle="Every function, brought together" icon="calendar" heading="Make room for every celebration." description="Ceremonies, dates and venue details will come together here when event planning is available." />
+            <section className="dashboard-card dashboard-section" aria-labelledby="events-heading"><header className="dashboard-card-heading"><div className="dashboard-section-title"><span className="dashboard-section-icon"><Icon name="calendar" size={19} /></span><div><h2 id="events-heading">Wedding Events</h2><p>Every function, brought together</p></div></div><Link href="/events" className="text-button">Open Events →</Link></header><div className="dashboard-empty"><span className="dashboard-empty-icon"><Icon name="calendar" size={27} /></span><h3>A place for every celebration.</h3><p>Create and manage ceremonies, dates and venue details in Events. Manage YouTube links in Live Streams.</p><Link href="/events">Plan your events →</Link></div></section>
             <PlanningSection id="tasks" title="Tasks" subtitle="The details that make the day" icon="tasks" heading="Great plans begin with small details." description="Shared tasks and assignments will help your planning team stay in step. Task management is coming soon." />
             <section className="dashboard-card dashboard-finances" aria-labelledby="finances-heading"><header className="dashboard-card-heading"><div className="dashboard-section-title"><span className="dashboard-section-icon"><Icon name="wallet" size={19} /></span><div><h2 id="finances-heading">Finances</h2><p>Recorded payments &amp; commitments</p></div></div><span className="dashboard-soon">Coming soon</span></header><div className="dashboard-finance-labels"><div><span>Total Spent</span><small>Not available yet</small></div><div><span>Total Payable</span><small>Not available yet</small></div><div><span>Total Commitment</span><small>Not available yet</small></div></div><div className="dashboard-empty dashboard-finance-empty"><h3>Clarity for every commitment.</h3><p>Vendor commitments and recorded payments will appear here once financial tracking is available.</p></div><p className="dashboard-finance-note"><Icon name="lock" size={14} />BandhanHQ records payments; it does not transfer money.</p></section>
           </div>

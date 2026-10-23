@@ -239,6 +239,12 @@ Persists second-Admin and Manager invitations without exposing raw invitation cr
 
 ## 6.5 events
 
+**Central Live Streams refinement — 2026-10-23:** the separate organizer setup page writes the existing `Event.liveStream` object. No new collection, wedding-wide URL, index or migration. URL reuse across events is intentional. STREAM writes only liveStream and increments the same event version, under the existing wedding guard/ACTIVE membership transaction, with atomic `EVENT_STREAM_UPDATED` Activity. Disabled streams clear URL/title. Concurrent event edits conflict rather than losing stream changes; existing saved links remain available after moving UI controls.
+
+**Implementation baseline — 2026-10-23:** manual status selected by owner. Persist `timeZone` (validated IANA), `startLocal` and optional `endLocal` alongside canonical UTC `startAt`/`endAt`; reject nonexistent/repeated DST wall times instead of silently shifting them. `venue` contains optional name/address/city/state/postalCode/country; `liveStream` contains enabled/normalized YouTube URL/title. Event `version` starts at 1 and increments on edit/delete; scoped `operationId` makes create replay safe. Explicit additive indexes: `{weddingId, deletedAt, startAt, _id}` chronological and unique `{weddingId, operationId}`. No global unique event name or overlapping-time constraint. Soft-deleted events retain attribution. Cover image is not populated before media work.
+
+All event mutations acquire the existing Wedding `organizerInvitationRevision` write guard in a transaction, shared with organizer removal; then recheck ACTIVE membership and same wedding. Read/increment the event version and write required Activity in that transaction. Primary designation and deletion contend on that same guard. Primary changes compare the caller's expected prior primary ID, preserving the zero-or-one valid same-wedding reference. Reject deletion of the current primary until cleared/reassigned. Create replays return the original live event without duplicate Activity; deleted creates never resurrect. No migration/reset of existing weddings is needed.
+
 Represents each wedding event independently so it can be queried, referenced and soft-deleted without growing the Wedding document.
 
 | **Field**                   | **Type**                              | **Required** | **Purpose / invariant**                                                         |

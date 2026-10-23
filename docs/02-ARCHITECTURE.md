@@ -218,6 +218,8 @@ Figure 3. Finalized media pipeline. Next.js returns short-lived scoped S3 upload
 
 ## YouTube Live
 
+**Organizer setup refinement — 2026-10-23:** the owner approved a centralized Live Streams workspace that selects the associated event and manages optional enabled/title/YouTube URL settings. The Events form omits stream setup. Persistence and portal authorization remain per event; link reuse is allowed and never widens portal permissions. No YouTube OAuth, video ingestion, broadcast scheduler, anonymous viewing endpoint or new integration is introduced. A single future guest Watch Live navigation entry may aggregate only streams permitted to that guest.
+
 **Finalized —** Organizers configure a YouTube Live URL per event. Event visibility rules govern the portal presentation; an uninvited Primary Event may show an eligible public livestream. The app does not ingest or transcode video. A public YouTube URL remains shareable outside the portal. **Proposed Baseline —** Validate supported links, use an embed or external link, and load guest external content only after the token-free redirect.
 
 # 8 Data ownership and consistency

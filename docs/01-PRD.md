@@ -220,6 +220,8 @@ The V1 role model is intentionally small. Role checks are enforced server-side; 
 
 ## 5.3 Events
 
+**Approved Events implementation scope — 2026-10-23:** organizer event creation/list/details/edit/soft-delete, optional Primary designation and YouTube Live configuration. Required name and start date/time; editable IANA time zone defaults to Asia/Kolkata. Optional end date/time must follow start and may cross midnight. Venue name/address/city/state/postal code/country and guest-facing description are optional. Status is explicitly manual (Upcoming/Ongoing/Completed), not clock-derived. Past and overlapping events are allowed. Names may use ceremony suggestions or free text. No automatic emails on save. Cover uploads await the private media foundation; Guest assignment/RSVP awaits the Guest system, with no fabricated counts. No separate event categories, dress-code, map-link or internal-notes fields in this scope. Bride/Groom Admins and ACTIVE Managers share these operational capabilities. Existing Primary visibility/venue privacy and no-delete-current-primary requirements remain Finalized.
+
 **Approved combined celebration completion — Phase C, 2026-10-16:** the existing keepsake now supports voluntary Replay for current authorized organizers, including legacy weddings. Replay starts the approved animation again; Close, Escape and Back to Dashboard return without changing first-visit acknowledgement. Start Planning on the initial creator experience independently acknowledges and moves only the central SVG artwork toward the keepsake while the Dashboard is revealed. Use a brief shared-element-style handoff when both endpoints are visible, with immediate fallback for reduced motion, offscreen geometry or animation failure. Preserve focus/background isolation, readable responsive sizing and Dashboard access on save failure. The temporary review UI is retired; its old URL redirects to `/dashboard`. This completes the previously separated transition/replay/accessibility milestone, not the unfinished wedding-planning modules.
 
 | **ID**     | **Requirement**                                                                                                                                     | **Status**    |
@@ -275,6 +277,8 @@ The V1 role model is intentionally small. Role checks are enforced server-side; 
 | **COM-03** | No WhatsApp or SMS sending/integration is part of V1.                                                                                      | **Finalized** |
 
 ## 5.8 Live streams
+
+**Approved central setup decision — 2026-10-23:** configure optional YouTube links in the Dashboard's dedicated Live Streams section, not Create/Edit Event. Organizers select an existing event and enable/update/disable its stream. The same YouTube URL may be reused for multiple events; events without a broadcast need no setup. Retain event association and the Finalized guest visibility/venue privacy rules. This does not introduce an unrestricted wedding-wide stream. The future guest portal uses one Watch Live entry point with event-authorized contents; that portal is not implemented by this organizer setup change. Saving a link does not start/schedule a YouTube broadcast or send email.
 
 | **ID**      | **Requirement**                                                                                     | **Status**    |
 |-------------|-----------------------------------------------------------------------------------------------------|---------------|
