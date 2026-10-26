@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // Keep a test-database preview independent of the developer's running app.
   distDir: process.env.BANDHANHQ_ENV === "test" ? ".next-test" : ".next",
   async headers() {
-    return ["/join", "/auth-check", "/create-wedding", "/workspace", "/dashboard", "/dashboard/celebration-preview", "/settings/team", "/events", "/live-streams"].map(source => ({ source, headers: [
+    return ["/join", "/auth-check", "/create-wedding", "/workspace", "/dashboard", "/dashboard/celebration-preview", "/settings/team", "/events", "/live-streams", "/tasks"].map(source => ({ source, headers: [
       { key: "Cache-Control", value: "private, no-store, max-age=0" },
       { key: "Referrer-Policy", value: "no-referrer" },
     ] }));

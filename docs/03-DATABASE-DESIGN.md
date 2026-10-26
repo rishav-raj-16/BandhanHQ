@@ -299,6 +299,10 @@ Represents one invited individual/family unit and owns the small bounded set of 
 
 ## 6.7 tasks
 
+**Implemented refinement — 2026-10-26:** title max 160, description max 3000; optional references default null. dueDate is a validated calendar day stored at UTC midnight as a date-only representation, never interpreted as the organizer's local instant; overdue uses the current Asia/Kolkata date. Added completedByUserId, version (starts 1), operationId (create UUID), priorityRank (HIGH=0/MEDIUM=1/LOW=2), and dueSort (dueDate or 9999-12-31T23:59:59.999Z for undated-last sorting). Completion time/actor are set only on transition into COMPLETED, retained on subsequent completed edits, and both cleared on reopening. Soft deletion retains references. Existing removed assignees/deleted events may remain unchanged on edits but cannot be newly selected; reassignment never rewrites previous Activity.
+
+Indexes applied additively: task_operation_unique `{weddingId:1,operationId:1}` unique; task_due `{weddingId:1,deletedAt:1,dueSort:1,_id:1}`; task_assignee `{weddingId:1,deletedAt:1,assignedToUserId:1,status:1}`; task_status `{weddingId:1,deletedAt:1,status:1,dueDate:1}`. No pre-existing task data migration/backfill was required. App startup never creates indexes automatically. Atomic Activity keys: TASK_CREATED/UPDATED/ASSIGNED/COMPLETED/REOPENED/DELETED, entityType TASK. Small metadata retains old/new assignment IDs and status transitions; no task description, credential or unnecessary PII is logged.
+
 Stores wedding-level or event-specific tasks independently for filtering by assignee, event, status and due date.
 
 | **Field**                   | **Type**                              | **Required** | **Purpose / invariant**    |

@@ -263,6 +263,8 @@ Canonical email normalization is shared by signup/login/reset/invite matching. O
 
 ## 12. Typical domain module: tasks
 
+**Implemented 2026-10-26:** `src/server/tasks/{models,service}.ts`, browser-safe `src/shared/tasks.ts`, `/api/v1/tasks` and `/tasks`. This follows the function-module decision using the repository's established `server/<domain>` layout, not an empty duplicate `modules/tasks` tree. Services perform scoped Mongoose calls directly as Events does. Fresh membership plus the shared Wedding transaction guard protect mutations/references, optimistic versioning protects edits, and required Activity shares the commit. Create UUID replay returns the original ID and replay flag; deleted tasks never resurrect. UI uses stable editor identity for focus (not mutable draft), synchronous mutation locks, request revisions, private fetches and explicit pagination. Summary is a reusable bounded Dashboard reader. No task-specific auth, separate audit collection or new framework dependency.
+
 **Finalized Implementation Decision:** use functions and only needed files. The following is a Proposed Baseline for a populated module, not mandatory boilerplate:
 
 ```text

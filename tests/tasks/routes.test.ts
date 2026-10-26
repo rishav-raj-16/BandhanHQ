@@ -1,0 +1,11 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+const service = vi.hoisted(() => ({ list: vi.fn(), mutate: vi.fn() }));
+vi.mock("../../src/server/tasks/service", async original => ({ ...await original<typeof import("../../src/server/tasks/service")>(), listTasks: service.list, mutateTask: service.mutate }));
+import { GET, POST } from "../../src/app/api/v1/tasks/route";
+import { TaskError } from "../../src/server/tasks/service";
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("AUTH_ORIGIN", "http://localhost:3000"); vi.stubEnv("AUTH_RATE_LIMIT_SECRET", "a".repeat(40)); });
+const request = (body: string, origin = "http://localhost:3000") => new NextRequest("http://localhost:3000/api/v1/tasks", { method: "POST", headers: { host: "localhost:3000", origin, "content-type": "application/json" }, body });
+it("enforces same-origin mutations before service invocation", async () => { expect((await POST(request("{}", "https://other.invalid"))).status).toBe(403); expect(service.mutate).not.toHaveBeenCalled(); });
+it("bounds Unicode bodies and forwards validated transport content", async () => { const body = { action: "CREATE", input: { title: "म".repeat(160), description: "ह".repeat(3000) } }; service.mutate.mockResolvedValue({ id: "x" }); expect((await POST(request(JSON.stringify(body)))).status).toBe(200); expect(service.mutate).toHaveBeenCalledWith(undefined, body); expect((await POST(request(JSON.stringify({ text: "x".repeat(65536) })))).status).toBe(413); });
+it("returns private errors and hides unexpected diagnostics", async () => { service.list.mockRejectedValueOnce(new TaskError("RESOURCE_NOT_FOUND", 404, "Task unavailable.")); const result = await GET(new NextRequest("http://localhost:3000/api/v1/tasks?mine=1")); expect(result.status).toBe(404); expect(result.headers.get("cache-control")).toContain("no-store"); service.list.mockRejectedValueOnce(Error("private-credential")); expect(JSON.stringify(await (await GET(new NextRequest("http://localhost:3000/api/v1/tasks"))).json())).not.toContain("private-credential"); });

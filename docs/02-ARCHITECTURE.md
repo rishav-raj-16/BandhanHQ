@@ -196,6 +196,8 @@ Figure 3. Finalized media pipeline. Next.js returns short-lived scoped S3 upload
 
 ## Tasks and financial records
 
+**Tasks implementation refinement — 2026-10-26:** shared server functions in `src/server/tasks` own queries/mutations; the first-party `/api/v1/tasks` command adapter follows implemented Events patterns. Every mutation locks the existing Wedding organizerInvitationRevision guard inside a transaction, rechecks ACTIVE membership, verifies changed assignee/event references, conditionally writes the task version and appends required Activity atomically. This serializes against Manager removal and Event deletion without changing those features. Reads resolve fresh membership before and after database work, return private DTOs, bounded cursor pages and scoped aggregate counts. No external effects or email are part of Tasks. Existing Activity collection is reused; there is no new audit service or background deadline job.
+
 **Finalized —** Tasks may apply to the wedding or an event and may be assigned to an organizer. **Proposed Baseline —** Removing a Manager ends access while preserving task and activity attribution; historical records do not disappear simply because participation ends.
 
 **Finalized —** Vendor financials track agreed amounts, recorded payments, and remaining amounts. Standalone expenses cover items such as clothing or jewellery. Vendor payments feed the overall expense view once, without duplicate manual entry. There is no mandatory wedding budget and no payment gateway: the application records payments, it does not move money.

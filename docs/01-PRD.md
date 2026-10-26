@@ -250,6 +250,8 @@ The V1 role model is intentionally small. Role checks are enforced server-side; 
 
 ## 5.5 Tasks
 
+**Approved implementation scope — 2026-10-26:** Tasks includes shared create/detail/edit/soft-delete, TODO/IN_PROGRESS/COMPLETED with completion/reopen, LOW/MEDIUM/HIGH priority, optional description/deadline/single ACTIVE organizer assignee/event. No categories in this version. Deadlines are date-only, due through the selected day in Asia/Kolkata; incomplete tasks become overdue the next day. Completion records actor/time; reopen clears current completion metadata while Activity retains history. Removed assignee IDs and deleted-event references remain historical, visibly flagged and clearable/reassignable; unavailable references cannot be newly assigned. The Tasks page includes All/My Tasks, title search, composable filters, sorting, bounded pagination, global counts/progress and a genuine empty state. Dashboard reads real counts and an incomplete-task preview. Event details links to event-filtered Tasks. No sample-task creation, notifications, categories, subtasks, recurring work, attachments, dependencies or guest work is introduced.
+
 | **ID**     | **Requirement**                                                                                         | **Status**    |
 |------------|---------------------------------------------------------------------------------------------------------|---------------|
 | **TSK-01** | Create shared tasks with title/description, assignee, priority, due date and status.                    | **Finalized** |

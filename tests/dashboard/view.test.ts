@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardScreen } from "../../src/components/dashboard/dashboard-screen";
 import { CelebrationArtwork } from "../../src/components/celebration/celebration-artwork";
+import { TaskSummary } from "../../src/components/tasks/task-summary";
 import type { Workspace } from "../../src/shared/wedding";
 
 type Element = React.ReactElement<Record<string, unknown>>;
@@ -31,7 +32,8 @@ it("displays supplied wedding identity and calendar day instead of Stitch sample
   for (const value of [workspace.title, "Aditi", "Kabir", "29 February 2028", "Jaipur", "India", "Bride · Administrator"]) expect(visible).toContain(value);
   expect(visible).not.toMatch(/Palak|Rishav|480|392|42,80,000|87 days|Royal Decorators/);
   expect(visible).toContain("Not available yet");
-  expect(elements(tree).filter(node => node.props.className === "dashboard-soon").length).toBeGreaterThan(5);
+  expect(elements(tree).filter(node => node.props.className === "dashboard-soon").length).toBeGreaterThanOrEqual(5);
+  expect(elements(tree).filter(node => node.type === TaskSummary)).toHaveLength(1);
 });
 
 it("uses static approved keepsake artwork and delegates replay without product mutations", () => {

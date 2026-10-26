@@ -429,6 +429,10 @@ This document defines request contracts, interaction surfaces, authorization, va
 
 ## 9.2 Tasks
 
+**Implemented adapter — 2026-10-26:** `/api/v1/tasks` GET and POST follow Events' explicit command pattern rather than implementing each proposed path below. GET accepts scalar search (literal case-insensitive title, max 160), status, priority, assignee (user ID/unassigned), event (ID/none), mine=1, overdue=1, incomplete=1, sort (due/priority/created/updated), cursor. Filters intersect; global wedding stats are independent of filters. Response: up to 30 task DTOs, nextCursor, stats(total/completed/todo/inProgress/overdue), server today (IST), current user ID and bounded ACTIVE member options (max 52, explicit error on overflow). Reference enrichment is scoped and includes availability flags. Events choices reuse the paginated Events API; no unbounded fetch-all.
+
+POST accepts strict CREATE `{operationId,input}`, UPDATE `{id,version,input}`, STATUS `{id,version,status}`, DELETE `{id,version}` with `action`. Input is title, description, status, priority, dueDate (YYYY-MM-DD or empty), assignedToUserId/eventId (ID or null). It never accepts wedding/role/completion claims. Body limit is 64 KiB with streaming enforcement. Same-origin/Host checks precede mutation. Result `{id,replayed}` marks create replay without duplicate Activity. Anonymous 401, inactive membership 403, inaccessible task 404, stale version 409, bad task/reference 422, invalid query/cursor 400, excessive body 413. Ambiguous UI mutation failures ask users to refresh; create retries retain the submission UUID. Explicit create replay never claims later draft edits were applied. No public caching, email, live updates or task reminders.
+
 | **Operation** | **Method + proposed path**    | **Auth**      | **Notes**                                                                |
 |---------------|-------------------------------|---------------|--------------------------------------------------------------------------|
 | List tasks    | GET /api/v1/tasks             | Organizer     | Filter by status, priority, eventId, assignedToUserId; cursor if needed. |
