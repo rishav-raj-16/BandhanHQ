@@ -204,6 +204,8 @@ Figure 3. Finalized media pipeline. Next.js returns short-lived scoped S3 upload
 
 ## Email request flow
 
+**Approved organizer recipient refinement — 2026-10-26:** the verified branded Resend sender supports organizer invitations to any validated email selected by an authorized ACTIVE Admin. The historical development mailbox allowlist is retired, including for the portfolio deployment exception below. Wedding/role authorization, per-actor/per-recipient throttles, durable send intent, provider idempotency and unknown-outcome reconciliation remain enforced.
+
 **Finalized —** Resend delivers partner and Manager invitations, password reset links, guest invitations, manually triggered RSVP and event reminders, and announcements. An organizer explicitly chooses recipients and initiates each reminder. V1 has no scheduled reminder engine.
 
 **Proposed Baseline —** The application validates recipient scope, records the send intent, and submits a bounded batch to Resend with a stable retry identity. Record per-recipient acceptance or failure and expose a retry action for failures. An ambiguous timeout must be reconciled before blind resend to avoid duplicates. Accepted by the provider is distinct from delivered, bounced, or opened.

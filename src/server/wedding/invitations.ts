@@ -57,8 +57,6 @@ export async function manageOrganizerInvitation(token: string | undefined, input
     email = target.emailNormalized;
   }
   if (action !== "REVOKE") {
-    const config = invitationConfig();
-    if (!config.recipients.includes(email!)) throw new repository.InvitationError("RECIPIENT_RESTRICTED", 422, "Development preview sends are limited to explicitly authorized test recipients.");
     getResendConfig(); // Fail before creating durable send intent on missing configuration.
     await throttle(user.id, email!, now);
   }

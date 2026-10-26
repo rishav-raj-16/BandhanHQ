@@ -12,7 +12,5 @@ export function invitationConfig() {
   // Existing trusted canonical origin, never the request Host or browser input.
   const { origin, AUTH_RATE_LIMIT_SECRET } = getAuthConfig();
   if (!["development", "test"].includes(process.env.BANDHANHQ_ENV ?? "")) throw new Error("Invitation preview requires development/test infrastructure.");
-  const recipients = (process.env.INVITE_TEST_RECIPIENTS ?? "").split(",").map(email => email.trim().toLowerCase()).filter(Boolean);
-  if (recipients.some(email => !z.email().safeParse(email).success)) throw new Error("Invitation test recipients are invalid.");
-  return { ...limits.data, origin, secret: AUTH_RATE_LIMIT_SECRET, recipients };
+  return { ...limits.data, origin, secret: AUTH_RATE_LIMIT_SECRET };
 }

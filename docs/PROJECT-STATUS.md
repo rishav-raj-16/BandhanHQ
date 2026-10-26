@@ -1,6 +1,6 @@
 # BandhanHQ Project Status
 
-Last updated: 2026-10-23
+Last updated: 2026-10-26
 
 ## Purpose and maintenance
 
@@ -10,7 +10,15 @@ Update this document alongside meaningful implementation changes or important ch
 
 The milestone entries below summarize work completed before this document was created. Their recording date is not necessarily their original implementation date.
 
+## Organizer invitation recipient restriction removed — 2026-10-26
+
+- Owner explicitly approved retiring the development email allowlist after verification of bandhanhq.online with Resend. ISSUE/REISSUE now accept any schema-valid recipient email; obsolete INVITE_TEST_RECIPIENTS settings are ignored, so existing Vercel values cannot block sends. Removed misleading test-recipient UI copy and retired the setting from .env.example; verified branded sender is the example. Canonical PRD/Architecture record this superseding decision while preserving historical checkpoints.
+- ACTIVE Admin-only actions, trusted wedding scope, slot/account eligibility, throttles, seven-day hashed credentials, transactional send intent, idempotency and safe failed/unknown outcome handling are unchanged. This is not unrestricted bulk email, a removal of provider limits, or a guarantee of inbox placement. Development/test infrastructure guards and development email labels remain.
+- Verification: full local suite 237 passed, all 55 isolated Atlas tests passed with mocked delivery, repository lint and TypeScript passed. Final focused invitation/UI run 30 passed after strengthening reissue destination coverage and adding updated helper-copy coverage. No live emails sent; no new production build/browser pass claimed for this small service/configuration/copy change. Tester: send Partner/Manager invitations to a legitimate address outside the former list, inspect provider acceptance and inbox/spam separately, reissue once intentionally, and confirm Managers cannot issue invitations. Hosted behavior requires the ensuing Vercel deployment; push alone is not delivery verification.
+
 ## Events implementation and verification — 2026-10-23
+
+- Local reload-loop follow-up: after the upgrade/push, owner reported repeated localhost refreshes. Process inspection confirmed both port 3000/3001 servers were still executing Next.js 16.4.0 from the old dependency path despite 16.4.2 being installed; local logs contained repeated rapid recompiles/browser startups. Restarted only the identified project servers, preserving normal development on 3000 and isolated test database/origin on 3001. Both now report 16.4.2. Browser checks observed stable landing and authenticated test Dashboard after startup refreshes settled; no repeated reloads during subsequent observation. No application/dependency/security changes, database mutations or production deployment were needed. Restart local dev servers after dependency updates; do not build into a running server's output directory. This diagnosis concerns localhost only and does not claim hosted verification.
 
 - Release checkpoint: owner reports a clean feature code review and authorized the Next.js security update followed by pushing `dev` (which triggers Vercel). Updated pinned `next`, `@next/env` and `eslint-config-next` from 16.4.0 to 16.4.2 with repository-pinned pnpm 10.34.6; no application migration or unrelated dependency upgrade. Official advisory: https://nextjs.org/blog/nextjs-security-update-october-14-2026 (patched baseline 16.4.1). This supersedes earlier unresolved-warning notes below: the final 16.4.2 build emitted no security reminder.
 - Post-upgrade verification: 233 local tests passed (55 database cases intentionally skipped there), all 55 isolated Atlas integration tests passed, repository lint, standalone TypeScript and production build passed. Restricted build compilation stalled and was interrupted; the unrestricted retry completed successfully. Initial parallel database startup hit a shared Vitest cache conflict; sequential retry passed. No live email sent. Tester regression handoff: sign in/out, Events create/edit/Primary/delete, continuous typing and Unicode fields, and Live Streams save/reuse/disable plus preservation through event edits. Guest watching remains unimplemented. Existing feature reports retain historical verification; no new browser pass is claimed for the dependency-only update.

@@ -44,9 +44,28 @@ it.each([undefined, "removed", "manager"])("rejects %s identity/capability befor
 it.each([{ ...input, email: "bad" }, { ...input, role: "ADMIN" }, { ...input, weddingId: "other" }, { ...input, adminSlot: "BRIDE" }])("rejects invalid/untrusted input", async value => {
   await expect(manageOrganizerInvitation("session", value, "ISSUE")).rejects.toThrow(); expect(mocks.mutate).not.toHaveBeenCalled();
 });
-it("restricts recipients and fails closed on counters/configuration", async () => {
-  await expect(manageOrganizerInvitation("session", { ...input, email: "other@example.com" }, "ISSUE")).rejects.toMatchObject({ code: "RECIPIENT_RESTRICTED" });
+it.each(["", "test@example.com"])("allows valid recipients independent of obsolete test allowlist (%s)", async legacyList => {
+  vi.stubEnv("INVITE_TEST_RECIPIENTS", legacyList);
+  const email = "friend@gmail.com";
+  mocks.mutate.mockResolvedValue({ send: true, weddingTitle: "Palak & Rishav", invite: { _id: id, role: "MANAGER", emailNormalized: email, expiresAt: now } });
+  await manageOrganizerInvitation("session", { ...input, kind: "MANAGER", email: " Friend@Gmail.com " }, "ISSUE");
+  expect(mocks.mutate.mock.calls[0][0].email).toBe(email);
+  expect(mocks.send).toHaveBeenCalledWith(expect.objectContaining({ to: email }));
+});
+it("reissues invitations to valid recipients outside the obsolete test allowlist", async () => {
+  mocks.target.mockResolvedValue({ emailNormalized: "friend@gmail.com" });
+  mocks.mutate.mockResolvedValue({ send: true, weddingTitle: "Palak & Rishav", invite: { _id: id, role: "MANAGER", emailNormalized: "friend@gmail.com", expiresAt: now } });
+  await manageOrganizerInvitation("session", { id: String(id), action: "REISSUE", operationId: input.operationId }, "MANAGE");
+  expect(mocks.mutate).toHaveBeenCalled(); expect(mocks.send).toHaveBeenCalledTimes(1);
+  expect(mocks.send).toHaveBeenCalledWith(expect.objectContaining({ to: "friend@gmail.com" }));
+});
+it("fails closed on counters/configuration", async () => {
   mocks.bucket.mockRejectedValue(Error("outage")); await expect(manageOrganizerInvitation("session", input, "ISSUE")).rejects.toThrow(); expect(mocks.mutate).not.toHaveBeenCalled();
+});
+it("does not create a send intent when provider configuration is missing", async () => {
+  mocks.config.mockImplementation(() => { throw Error("missing configuration"); });
+  await expect(manageOrganizerInvitation("session", input, "ISSUE")).rejects.toThrow();
+  expect(mocks.mutate).not.toHaveBeenCalled(); expect(mocks.send).not.toHaveBeenCalled();
 });
 it.each([4, 11])("enforces conservative durable invitation limits (%s)", async count => {
   mocks.bucket.mockResolvedValue(count); await expect(manageOrganizerInvitation("session", input, "ISSUE")).rejects.toMatchObject({ code: "RATE_LIMITED", status: 429 });

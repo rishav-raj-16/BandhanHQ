@@ -24,7 +24,7 @@ export function InviteForm({ kind, position, onChange }: { kind: "PARTNER" | "MA
     <label htmlFor={`invite-${kind}`}>{position} email address</label>
     <input id={`invite-${kind}`} type="email" required maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); operation.current = null; }} placeholder="name@example.com" aria-describedby={`invite-${kind}-feedback`} />
     <button className="button button-primary" disabled={busy}>{busy ? "Creating invitation…" : `Invite ${position}`}</button>
-    <p id={`invite-${kind}-feedback`} role={failed ? "alert" : "status"}>{message || "Development email · Authorized test recipients only. Recipients join after signing in and accepting."}</p>
+    <p id={`invite-${kind}-feedback`} role={failed ? "alert" : "status"}>{message || "Recipients join after signing in and accepting. Check spam if the invitation is missing."}</p>
   </form>;
 }
 
