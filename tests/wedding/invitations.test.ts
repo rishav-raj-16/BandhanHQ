@@ -31,7 +31,7 @@ it("normalizes email, derives trusted context, persists a digest and sends once 
   expect(mocks.mutate.mock.invocationCallOrder[0]).toBeLessThan(mocks.send.mock.invocationCallOrder[0]);
   expect(mocks.record).toHaveBeenCalledWith({ weddingId: "trusted" }, String(id), "ACCEPTED", "provider-id", undefined);
   expect(message.subject).toContain("Development Test"); expect(message.text).toContain("Groom Admin");
-  expect(message.text).toContain("2026-10-26"); expect(result.message).not.toContain(token); expect(result.message).toContain("not yet confirmed");
+  expect(message.text).toContain("2026-10-26"); expect(result.message).not.toContain(token); expect(result.message).toContain("on its way"); expect(result.message).not.toContain("delivered");
 });
 it.each(["PARTNER", "MANAGER"])("supports the authorized %s invitation type", async kind => {
   await manageOrganizerInvitation("session", { ...input, kind }, "ISSUE"); expect(mocks.mutate.mock.calls[0][0].kind).toBe(kind);

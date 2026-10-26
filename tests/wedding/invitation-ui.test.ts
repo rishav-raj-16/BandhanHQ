@@ -24,7 +24,7 @@ function fill() {
 const submit = (tree: Node) => (tree.props.onSubmit as (event: unknown) => Promise<void>)({ preventDefault: vi.fn() });
 it("explains acceptance without claiming a test-recipient restriction", () => {
   const message = children(render()).find(node => node.type === "p")!.props.children;
-  expect(message).toContain("signing in and accepting");
+  expect(message).toContain("personal invitation");
   expect(message).not.toContain("test recipients");
 });
 it("locks repeated clicks, displays loading, and resets only after success", async () => {

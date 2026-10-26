@@ -65,7 +65,7 @@ export async function manageOrganizerInvitation(token: string | undefined, input
     id: new Types.ObjectId(), digest: digestToken(raw), ...("kind" in data ? { kind: data.kind, email: data.email } : { targetId: data.id }),
   });
   if (!result) throw new Error("Invitation operation unavailable.");
-  if (!result.send) return { message: action === "REVOKE" ? "Invitation revoked." : "This submission was already recorded. Check its email status; no duplicate email was sent." };
+  if (!result.send) return { message: action === "REVOKE" ? "Invitation revoked. The link can no longer be used." : "This invitation has already been created. Check its status in the invitation list." };
   const invite = result.invite;
   const config = invitationConfig();
   // Fragment never reaches HTTP access logs/referrers. The landing page removes it before lookup.
@@ -83,10 +83,10 @@ export async function manageOrganizerInvitation(token: string | undefined, input
     errorCode = status === "FAILED" ? "PROVIDER_REJECTED" : "OUTCOME_UNKNOWN";
   }
   try { await repository.recordSend(scope, String(invite._id), status, providerId, errorCode); }
-  catch { return { message: "Invitation created. The email outcome could not be saved; treat it as unknown. Do not blindly resend. Refresh to review the recorded invitation." }; }
-  return { message: status === "ACCEPTED" ? "Invitation created. Resend accepted the email request; inbox delivery is not yet confirmed."
-    : status === "FAILED" ? "Invitation created, but Resend rejected the email request. The invitation remains pending. Review configuration before reissuing."
-      : "Invitation created. Email acceptance is unknown. Check the provider and inbox before choosing to reissue a replacement link." };
+  catch { return { message: "Invitation created, but its email status is unknown. Check with the recipient before sending another invitation." }; }
+  return { message: status === "ACCEPTED" ? "Your invitation is on its way. Ask them to check their inbox or spam folder."
+    : status === "FAILED" ? "Your invitation was created, but the email couldn’t be sent. Please try sending a replacement later."
+      : "Your invitation was created, but we couldn’t confirm sending. Check with the recipient before sending another invitation." };
 }
 
 export async function organizerInvitationPreview(input: unknown) {

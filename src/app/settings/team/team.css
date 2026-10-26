@@ -73,3 +73,6 @@
 .team-invitation-actions { display:flex; flex-wrap:wrap; gap:12px; }
 .team-invite-field { min-width:0; }
 .team-invite-field input { width:100%; }
+.team-invite-field .team-invite-feedback { margin:12px 0 0; font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+.team-invite-feedback.has-message { padding:12px 16px; border-inline-start:3px solid #6b2d5c; border-radius:8px; background:#f3edf1; color:#501644; }
+.team-invite-feedback[role="alert"] { border-color:#9b3434; background:#fcf1ee; color:#842d2d; }

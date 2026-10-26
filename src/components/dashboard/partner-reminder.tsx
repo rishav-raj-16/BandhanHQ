@@ -8,7 +8,7 @@ export function reminderKey(data: Reminder) { return `bandhanhq:partner:${data.u
 export function reminderCopy(data: Reminder) {
   switch (data.state) {
     case "INVITE": return `Invite ${data.name} to join as your ${data.slot === "BRIDE" ? "Bride" : "Groom"} Admin and share the planning with you.`;
-    case "PENDING": return "An invitation is awaiting acceptance. Resend accepted the send request; inbox delivery is unconfirmed.";
+    case "PENDING": return "Your partner’s invitation is on its way. They can check their inbox or spam folder to join you.";
     case "EXPIRED": return "Your partner’s invitation has expired. Review it and issue a fresh invitation.";
     case "FAILED": return "The invitation email could not be sent. Review the invitation before reissuing.";
     default: return "The email result is unconfirmed. Review the invitation before sending another email.";

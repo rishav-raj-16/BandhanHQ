@@ -34,5 +34,5 @@ it("retains dismissal after remount and separates other identities and weddings"
   expect(reminderKey({ ...payload, userId: "other" })).not.toBe(reminderKey(payload)); expect(reminderKey({ ...payload, weddingId: "other" })).not.toBe(reminderKey(payload));
 });
 it("uses truthful pending, expired, failed and uncertain email language", () => {
-  expect(reminderCopy({ state: "PENDING" })).toContain("inbox delivery is unconfirmed"); expect(reminderCopy({ state: "EXPIRED" })).toContain("expired"); expect(reminderCopy({ state: "FAILED" })).toContain("could not be sent"); expect(reminderCopy({ state: "UNKNOWN" })).toContain("unconfirmed");
+  expect(reminderCopy({ state: "PENDING" })).toContain("on its way"); expect(reminderCopy({ state: "PENDING" })).not.toContain("delivered"); expect(reminderCopy({ state: "EXPIRED" })).toContain("expired"); expect(reminderCopy({ state: "FAILED" })).toContain("could not be sent"); expect(reminderCopy({ state: "UNKNOWN" })).toContain("unconfirmed");
 });

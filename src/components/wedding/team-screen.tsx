@@ -39,7 +39,7 @@ export function TeamContent({ workspace, team }: { workspace: Workspace; team: T
           <p className="team-permanent"><Icon name="lock" size={14} />Admin positions cannot be removed or demoted.</p>
         </article>;
       })}</div>
-      {admin && team.members.filter(member => member.role === "ADMIN").length < 2 && <div className="team-partner-invite"><div><h3>Bring your partner into the planning.</h3><p>Invite your {workspace.adminSlot === "BRIDE" ? "Groom" : "Bride"} Admin. The server verifies that this opposite position is available.</p></div><InviteForm kind="PARTNER" position={workspace.adminSlot === "BRIDE" ? "Groom Admin" : "Bride Admin"} onChange={changed} /></div>}
+      {admin && team.members.filter(member => member.role === "ADMIN").length < 2 && <div className="team-partner-invite"><div><h3>Bring your partner into the planning.</h3><p>Invite your partner to plan every celebration together.</p></div><InviteForm kind="PARTNER" position={workspace.adminSlot === "BRIDE" ? "Groom Admin" : "Bride Admin"} onChange={changed} /></div>}
     </section>
     <section className="team-section" aria-labelledby="team-managers-heading"><div className="team-section-heading"><span className="team-section-icon"><Icon name="people" size={22} /></span><div><h2 id="team-managers-heading">Managers</h2><p>Your trusted people, helping bring the details together.</p></div></div>
       <p className="team-section-copy">Managers share operational wedding-planning access. Only Admins manage team membership.</p>
