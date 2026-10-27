@@ -52,3 +52,25 @@ it("retains filter input across an unchanged create/cancel cycle", () => {
   (render().find(node => node.type === "button" && node.props.children === "Cancel")!.props.onClick as () => void)();
   expect(render().find(node => node.type === "input" && node.props.placeholder === "Find a detail in your plan…")!.props.value).toBe("venue");
 });
+it("starts with collapsed filters and preserves unapplied search when toggled", () => {
+  let tree = render();
+  expect(tree.find(node => node.props.id === "tasks-filter-panel")!.props.hidden).toBe(true);
+  expect(tree.some(node => node.props["aria-label"] === "Planning checklist")).toBe(true);
+  const toggle = () => (render().find(node => node.props["aria-controls"] === "tasks-filter-panel")!.props.onClick as () => void)();
+  toggle(); tree = render(); expect(tree.find(node => node.props.id === "tasks-filter-panel")!.props.hidden).toBe(false);
+  (tree.find(node => node.props.placeholder === "Find a detail in your plan…")!.props.onChange as (event: unknown) => void)({ target: { value: "flowers" } });
+  toggle(); tree = render(); expect(tree.find(node => node.props.id === "tasks-filter-panel")!.props.hidden).toBe(true);
+  expect(tree.some(node => node.props.className === "tasks-active-filters")).toBe(false);
+  toggle(); expect(render().find(node => node.props.placeholder === "Find a detail in your plan…")!.props.value).toBe("flowers");
+});
+it("keeps applied-filter feedback visible while collapsed and clears without leaving My Tasks", () => {
+  (render().find(node => node.props.children === "My Tasks")!.props.onClick as () => void)();
+  (render().find(node => node.props.placeholder === "Find a detail in your plan…")!.props.onChange as (event: unknown) => void)({ target: { value: "flowers" } });
+  (render().find(node => node.props.id === "tasks-filter-panel")!.props.onSubmit as (event: unknown) => void)({ preventDefault: vi.fn() });
+  let tree = render(); expect(tree.find(node => node.props.id === "tasks-filter-panel")!.props.hidden).toBe(true);
+  expect(JSON.stringify(tree.find(node => node.props.className === "tasks-active-filters")!.props.children)).toContain("1 filter applied");
+  (tree.find(node => node.props.children === "Clear filters")!.props.onClick as () => void)();
+  tree = render(); expect(tree.some(node => node.props.className === "tasks-active-filters")).toBe(false);
+  expect(tree.find(node => node.props.children === "My Tasks")!.props["aria-pressed"]).toBe(true);
+  expect(tree.find(node => node.props.placeholder === "Find a detail in your plan…")!.props.value).toBe("");
+});

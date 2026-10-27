@@ -1,5 +1,9 @@
 # BandhanHQ V1 — Low-Level Design
 
+### Tasks search disclosure — approved 2026-10-27
+
+TasksContent keeps search/filter controls hidden initially behind an aria-expanded/aria-controls disclosure. Collapse changes presentation only; draft and applied values survive. Applied search/status/priority/assignee/event/deadline count and a non-default sort indication remain visible outside the panel. Clear/Reset restores default criteria/sort while preserving All/My Tasks. Existing event deep links, explicit Apply, focused editor and query/authorization contracts remain unchanged. Scoped CSS ensures hidden controls leave both layout and keyboard navigation.
+
 ### Dashboard redesign implementation — 2026-10-26
 
 shared/dashboard defines overview/sample types; server/dashboard/service composes existing Events/Tasks reads with initial/final membership checks. events/service.getEventOverview implements scoped aggregate counts and bounded event previews. app/api/v1/dashboard adapts cookie reads through shared private HTTP semantics.
