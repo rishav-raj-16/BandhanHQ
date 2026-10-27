@@ -4,6 +4,7 @@ vi.mock("../../src/server/identity/service", async original => ({ ...await origi
 vi.mock("../../src/server/wedding/repository", () => ({ findActiveMembership: mocks.member }));
 vi.mock("../../src/server/events/service", () => ({ getEventOverview: mocks.events }));
 vi.mock("../../src/server/tasks/service", () => ({ listTasks: mocks.tasks }));
+vi.mock("../../src/server/guests/service", () => ({ guestSummary: vi.fn().mockResolvedValue(null) }));
 import { getDashboardOverview } from "../../src/server/dashboard/service";
 beforeEach(() => { vi.resetAllMocks(); mocks.user.mockResolvedValue({ id: "actor" }); mocks.member.mockResolvedValue({ scope: { weddingId: "trusted" } }); mocks.events.mockResolvedValue({ total: 7, items: [] }); mocks.tasks.mockResolvedValue({ stats: { total: 10 }, items: Array.from({ length: 30 }, (_, id) => ({ id })), today: "2026-10-26" }); });
 it("uses trusted membership and existing services with bounded preview rows", async () => { const data = await getDashboardOverview("cookie"); expect(data.weddingId).toBe("trusted"); expect(data.tasks!.items).toHaveLength(4); expect(mocks.tasks).toHaveBeenCalledWith("cookie", { incomplete: "1", sort: "due" }); expect(mocks.member).toHaveBeenCalledTimes(2); });

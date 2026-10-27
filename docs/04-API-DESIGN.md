@@ -1046,3 +1046,13 @@ Send result messaging separates provider acceptance, definite request failure, u
 - GET /api/v1/team/partner: ACTIVE Admin-only opposite-slot reminder state; no client wedding/role authority.
 
 All responses are private/no-store with no-referrer. Acceptance is limited to 10 attempts per user/15 minutes, removal 20 and bootstrap 30 per trusted network; existing durable invite/auth limits remain. Conflicts use 409, wrong email/role 403, missing session 401 and unavailable credential 410. Internal/provider errors are sanitized. Auth signup/login return fixed /join only while the cookie references a live pending invitation; ordinary flows retain /auth-check. Client redirect inputs are never followed.
+
+
+## Approved Guests + Invitations + RSVP implementation — 2026-10-27
+
+The owner approved the integrated implementation and resolved the previously deferred guest session, digest-only re-delivery and card limits on 2026-10-27. The current implementation decisions and contracts are recorded in [GUESTS-IMPLEMENTATION.md](GUESTS-IMPLEMENTATION.md); external setup and verification boundaries are in [GUESTS-SETUP.md](GUESTS-SETUP.md). These decisions supersede earlier implementation gates for these specific topics only. Other deferred gallery/upload/retention/product decisions remain deferred.
+
+GuestParty represents an individual/family; event invitations and RSVP remain embedded. Guest links have no automatic expiry; distinct database-backed guest sessions expire after seven days and revalidate credential generation. Explicit reissue invalidates old links/sessions while preserving responses. Newly created parties have no usable credential until explicit issuance; digest/issuedAt are required once issued. The optional current overall JPG/PNG/PDF card is limited to 10 MiB, privately stored in S3 with immutable version-bound downloads. Counts distinguish parties, list headcount and attendance per event. ACTIVE Admins/Managers manage guest operations; guest credentials never grant organizer access. Resend durable intent/acceptance/failure/unknown outcome and signed delivery telemetry are separate from product Sent/Viewed/RSVP Received. No automatic email retry, account creation, editor, scheduled reminder or gallery upload is introduced.
+
+
+**Guest email policy refinement — owner approved 2026-10-27:** deliberate organizer guest sends may target any valid recipient; the application test-address/environment gate was removed. Automated tests mock email instead of restricting manual product use. Authorization, event entitlement, abuse limits, permanent application deduplication and no-blind-retry rules remain unchanged. See GUESTS-IMPLEMENTATION.md for the current policy.

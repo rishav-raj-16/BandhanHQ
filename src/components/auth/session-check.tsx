@@ -8,12 +8,13 @@ import { DashboardDesignPreview } from "@/components/dashboard/design-preview";
 import { DashboardExperience } from "@/components/dashboard/dashboard-experience";
 import { DashboardScreen } from "@/components/dashboard/dashboard-screen";
 import { TeamContent } from "@/components/wedding/team-screen";
+import { GuestsContent } from "@/components/guests/guests-content";
 import { TasksContent } from "@/components/tasks/tasks-content";
 import { EventsContent } from "@/components/events/events-content";
 import { LiveStreamsContent } from "@/components/events/live-streams-content";
 import type { TeamRoster, WeddingResult, Workspace } from "@/shared/wedding";
 
-export function SessionCheck({ name = "Organizer", screen = "welcome", submitWedding }: { name?: string; screen?: "welcome" | "setup" | "dashboard" | "team" | "events" | "live-streams" | "tasks" | "dashboard-preview"; submitWedding?: (input: unknown) => Promise<WeddingResult> } = {}) {
+export function SessionCheck({ name = "Organizer", screen = "welcome", submitWedding }: { name?: string; screen?: "welcome" | "setup" | "dashboard" | "team" | "events" | "live-streams" | "tasks" | "guests" | "invitations" | "dashboard-preview"; submitWedding?: (input: unknown) => Promise<WeddingResult> } = {}) {
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +43,7 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
           fail(); return;
         }
         const savedWorkspace = payload.data.workspace ?? null;
-        const workspaceScreen = screen === "dashboard-preview" || screen === "dashboard" || screen === "team" || screen === "events" || screen === "live-streams" || screen === "tasks";
+        const workspaceScreen = screen === "dashboard-preview" || screen === "dashboard" || screen === "team" || screen === "events" || screen === "live-streams" || screen === "tasks" || screen === "guests" || screen === "invitations";
         if (savedWorkspace && !workspaceScreen) { window.location.replace("/dashboard"); return; }
         if (!savedWorkspace && workspaceScreen) { setChecked(false); window.location.replace("/auth-check"); return; }
         if (screen === "team") {
@@ -81,7 +82,7 @@ export function SessionCheck({ name = "Organizer", screen = "welcome", submitWed
     {/* Native modal dialogs must unmount when verification blocks the page;
         hiding an ancestor does not dismiss their top-layer backdrop. Keep the
         setup form mounted separately so session rechecks preserve its draft. */}
-    <div style={{ visibility: checked ? "visible" : "hidden" }} inert={!checked} aria-hidden={!checked}>{screen === "welcome" ? (checked || currentUserId) && <WelcomeScreen name={currentName} busy={busy} onSignOut={logout} /> : currentUserId && (screen === "dashboard-preview" ? checked && workspace && <DashboardDesignPreview name={currentName} busy={busy} onSignOut={logout} /> : screen === "dashboard" ? checked && workspace && <DashboardExperience key={`${currentUserId}:${workspace.id}`} userId={currentUserId} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} /> : screen === "events" || screen === "live-streams" || screen === "tasks" ? workspace && <DashboardScreen key={`${currentUserId}:${workspace.id}`} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} currentPage={screen}>{screen === "tasks" ? <TasksContent workspace={workspace} verified={checked} /> : screen === "events" ? <EventsContent workspace={workspace} /> : <LiveStreamsContent workspace={workspace} />}</DashboardScreen> : screen === "team" ? checked && workspace && team && <DashboardScreen key={`${currentUserId}:${workspace.id}`} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} currentPage="team"><TeamContent workspace={workspace} team={team} /></DashboardScreen> : <WeddingShell name={currentName} busy={busy} onSignOut={logout}>{screen === "setup" && submitWedding && <WeddingSetup key={currentUserId} name={currentName} submit={submitWedding} />}</WeddingShell>)}</div>
+    <div style={{ visibility: checked ? "visible" : "hidden" }} inert={!checked} aria-hidden={!checked}>{screen === "welcome" ? (checked || currentUserId) && <WelcomeScreen name={currentName} busy={busy} onSignOut={logout} /> : currentUserId && (screen === "dashboard-preview" ? checked && workspace && <DashboardDesignPreview name={currentName} busy={busy} onSignOut={logout} /> : screen === "dashboard" ? checked && workspace && <DashboardExperience key={`${currentUserId}:${workspace.id}`} userId={currentUserId} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} /> : screen === "events" || screen === "live-streams" || screen === "tasks" || screen === "guests" || screen === "invitations" ? workspace && <DashboardScreen key={`${currentUserId}:${workspace.id}`} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} currentPage={screen}>{screen === "guests" || screen === "invitations" ? <GuestsContent invitations={screen === "invitations"} verified={checked} /> : screen === "tasks" ? <TasksContent workspace={workspace} verified={checked} /> : screen === "events" ? <EventsContent workspace={workspace} /> : <LiveStreamsContent workspace={workspace} />}</DashboardScreen> : screen === "team" ? checked && workspace && team && <DashboardScreen key={`${currentUserId}:${workspace.id}`} workspace={workspace} name={currentName} busy={busy} onSignOut={logout} currentPage="team"><TeamContent workspace={workspace} team={team} /></DashboardScreen> : <WeddingShell name={currentName} busy={busy} onSignOut={logout}>{screen === "setup" && submitWedding && <WeddingSetup key={currentUserId} name={currentName} submit={submitWedding} />}</WeddingShell>)}</div>
     {error && <p className="auth-error welcome-error" role="alert">{error}</p>}
   </>;
 }

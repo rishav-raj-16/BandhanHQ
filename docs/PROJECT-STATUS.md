@@ -2,6 +2,61 @@
 
 Last updated: 2026-10-27
 
+## Guests + Invitations + RSVP — accepted — 2026-10-27
+
+- Owner confirmed the final functionality/UI refinements look good and explicitly authorized updating documentation and committing/pushing the integrated module to dev on 2026-10-27. This supersedes earlier review-pending/no-push boundaries recorded below.
+- Final pre-push verification: 313 local tests passed; 100 Atlas tests were intentionally skipped by the local-only command. The latest affected guest Atlas suite passed all 26 tests using mocked email; the earlier complete suite passed 99 cases before the additional no-event case. Repository lint, final production build and TypeScript passed. No runtime changes after these checks; acceptance documentation only.
+- Includes search/reset/layout refinements, customer-facing send feedback, transient notifications, corrected interlocking-ring branding and owner-approved removal of the guest test-recipient gate. Manual organizer sends can target any valid address; automated tests remain mocked.
+- Optional real S3 upload/download and hosted signed callbacks still await external configuration; no fresh live mailbox delivery is claimed. Existing unrelated Events QA artifacts and private work/resume files remain outside the commit. Git remote verification establishes publication; Vercel deployment completion is not implied by a push.
+
+
+### Invitation ring overlap correction — 2026-10-27
+
+- Corrected the invitation hero rings with transparent SVG crossing masks: plum passes in front at the upper crossing, gold at the lower crossing, matching the interlocked brand motif rather than two uninterrupted overlapping circles. Header logo is unchanged. Focused lint passed; presentation-only change, no email/backend behavior or push.
+
+### Invitation notifications and ring branding — 2026-10-27
+
+- Successful invitation feedback now appears as a dismissible notification for eight seconds, rather than replacing current party status indefinitely. Closing/switching party details clears transient feedback. In-progress/errors remain inline; RSVP/delivery state stays authoritative.
+- Guest invitation header uses the existing complete BandhanHQ ring logo; hero star replaced with the same plum/gold interlocking-ring motif used by authentication screens. No new image generation, storage or email changes. Seven focused regressions, TypeScript and focused lint passed. No live send or commit/push/deploy.
+
+### Manual guest email restriction removed — owner approved 2026-10-27
+
+- Removed the application test-mode/recipient allowlist from guest sending, as explicitly requested. Any valid recipient can reach the existing Resend integration through an intentional authorized organizer action. Obsolete GUEST_EMAIL_MODE/GUEST_TEST_RECIPIENTS values are ignored; no local/cloud environment change is required.
+- Automated guest database tests now install a default mocked fetch guard and individual scenarios mock provider responses. No live email is sent during verification. Normal authorization, event assignment, rate limits, durable deduplication and no-blind-retry rules remain.
+- Verified 37 local guest/transport tests and all 26 guest Atlas integration tests, focused lint, TypeScript and production build. No live send, inbox verification, commit, push or deployment. Prior test-mode blockers below are historical and no longer apply to the current source.
+
+### Single invitation result message — 2026-10-27
+
+- Transient party feedback replaces (rather than duplicates) the persistent invitation status card. Individual send results no longer also appear as a page-wide message. Specific test-mode refusal is shown once beside the controls; no assertion that a correct address is invalid. Existing safe test-mode configuration is unchanged, and no email was resent. Six focused tests, TypeScript and focused lint passed. No commit/push/deploy.
+
+### Stale invitation warning correction — 2026-10-27
+
+- Clear transient party invitation feedback when opening Edit party and after a successful save, along with prior page messages on entering edit. A corrected party no longer shows a stale missing-event warning alongside Ready to invite. Persisted delivery/access state remains authoritative and unchanged. Three focused UI regressions, TypeScript and focused lint passed; no database/server changes, email or push.
+
+### Invitation sending diagnosis and customer feedback — 2026-10-27
+
+- Read-only inspection of the reported party confirmed zero assigned events, no credential, no delivery record and no Resend message ID. Server correctly rejects issuing an invitation without an available assigned event; its page-top error was easy to miss. Local configuration also defaults to test mode with no approved recipients configured, so actual email would still be blocked after event assignment. No user record or local/cloud configuration was changed; no live email was sent.
+- Added inline missing-event guidance beside invitation controls, persistent per-party sending/result/error feedback and friendly invitation status cards. Removed raw email/delivery/access enums and provider explanation from guest details; grouped main actions separately from pause/remove controls. Existing safe unknown-outcome and retry protections remain.
+- Verification: 12 focused UI/status/transport tests, all 26 guest Atlas cases with mocked delivery (including no-event rejection before intent/credential creation), TypeScript and focused lint passed. Browser verified missing-event guidance and explicit test-mode refusal on isolated QA parties; mobile 390px measured 375/375 with no overflow. Production-build result is recorded in the module report. No commit/push/deploy.
+
+### Guest search and bulk-toolbar polish — 2026-10-27
+
+- Refined both Guest/Invitation screens: full-width search, equal-width dropdown row, separated Apply/Reset footer; consistent selected-party toolbar with count badge, contextual hint and aligned email/assignment controls. Mobile uses two-column filters and stacked bulk actions. Behavior, limits and permissions unchanged. Two search/reset regressions, TypeScript and focused lint pass; browser checked selection enablement and measured no overflow at 390px (375/375) and 320px (305/305). Screenshots: outputs/guests-invitations-rsvp-2026-10-27/filters-toolbar-{desktop,mobile,detail}.png. No commit/push/deploy.
+
+### Guest search reset follow-up — 2026-10-27
+
+- Added Reset filters beside Apply on both Guests and Invitations & RSVP. Clears draft/applied search and all dropdown filters, selection and expanded details; reloads the first unfiltered page. Added visible loading feedback during guest-list refresh. No backend, database or authorization changes.
+- Verified two focused regression tests, TypeScript and focused lint. Browser verified no-result search → clear+Apply → full list and no-result search → Reset filters → full list using isolated QA data. Other selected filters intentionally continue to apply when only search is cleared; Reset clears all of them. No exact reproduction of a clear+Apply failure with every other filter already empty. No commit/push/deploy.
+
+- Owner approved one integrated V1 implementation: party/family management, bounded CSV/bulk assignment, explicit invitation issue/copy/send/reissue/revoke, separate seven-day guest sessions, polished account-free invitation, embedded event RSVP/corrections/reports, optional private card integration, signed Resend callbacks and real Dashboard summaries. No gallery, account-based guest login, editor or scheduled reminders.
+- Added scoped GuestParty/session/email-event/delivery/upload/rate-limit models and required audit; trusted ACTIVE organizer membership is rechecked under the shared Wedding transaction guard. Credential digests only, no automatic guest-link expiry, generation invalidation of sessions, optimistic RSVP/count rules, no automatic email retry. Card verification binds private 10 MiB JPG/PNG/PDF uploads to immutable S3 versions; old card is retained until successful replacement.
+- Additive guest indexes were applied and verified in development and isolated test databases; no data/index/collection was dropped. Test fixtures stay isolated and clearly QA-labeled; no fake product data was seeded in development. Existing unrelated outputs/events-manual-qa-2026-10-23 and work directories were preserved.
+- External boundary: no AWS resources, bills, Vercel settings or webhook resources were created/changed; no live email sent during this implementation. Existing domain was previously checked verified/sending-enabled. Guest email defaults to controlled test mode; explicitly enable hosted live mode as documented. Optional S3 and hosted callbacks remain awaiting owner setup, not claimed live verified.
+- Canonical documents record approved resolutions. Design/contracts: docs/GUESTS-IMPLEMENTATION.md; secure external setup: docs/GUESTS-SETUP.md. Complete implementation evidence, test status, screenshots and tester handoff: outputs/guests-invitations-rsvp-2026-10-27/REPORT.md and MANUAL-QA.md.
+- Verification: 306 local tests, all 99 isolated Atlas tests (including 25 guest integration cases), repository lint, TypeScript and final production build passed. Desktop/mobile browser evidence covers creation, credential bootstrap, event RSVP/decline, organizer correction/reporting, revocation denial and Dashboard; 390/320px sampled pages have no horizontal overflow. A single initial five-second remote test timeout was resolved by the bounded 15-second Atlas runner and a complete successful rerun.
+- No commit, push or deployment: owner explicitly reserved those actions for separate approval. Current next step is review/manual QA of this module, then external configuration when authorized. Older historical “In progress”/“Next approved step” passages below do not describe the current checkpoint.
+
+
 ## Dashboard redesign accepted — 2026-10-27
 
 ### Tasks search disclosure follow-up — 2026-10-27

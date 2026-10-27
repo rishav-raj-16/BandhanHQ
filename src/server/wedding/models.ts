@@ -12,6 +12,7 @@ const weddingSchema = new Schema({
   primaryEventId: { type: Schema.Types.ObjectId, default: null },
   createdByUserId: { type: Schema.Types.ObjectId, required: true },
   organizerInvitationRevision: { type: Number },
+  weddingCard: { type: new Schema({ s3Key: String, fileName: String, mimeType: String, sizeBytes: Number, uploadedByUserId: Schema.Types.ObjectId, updatedAt: Date, revision: String, versionId: String }, { _id: false }), default: null },
 }, { timestamps: true, autoIndex: false, autoCreate: false, collection: "weddings" });
 
 const membershipSchema = new Schema({
