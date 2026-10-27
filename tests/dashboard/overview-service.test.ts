@@ -1,0 +1,11 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const mocks = vi.hoisted(() => ({ user: vi.fn(), member: vi.fn(), events: vi.fn(), tasks: vi.fn() }));
+vi.mock("../../src/server/identity/service", async original => ({ ...await original<typeof import("../../src/server/identity/service")>(), resolveOrganizer: mocks.user }));
+vi.mock("../../src/server/wedding/repository", () => ({ findActiveMembership: mocks.member }));
+vi.mock("../../src/server/events/service", () => ({ getEventOverview: mocks.events }));
+vi.mock("../../src/server/tasks/service", () => ({ listTasks: mocks.tasks }));
+import { getDashboardOverview } from "../../src/server/dashboard/service";
+beforeEach(() => { vi.resetAllMocks(); mocks.user.mockResolvedValue({ id: "actor" }); mocks.member.mockResolvedValue({ scope: { weddingId: "trusted" } }); mocks.events.mockResolvedValue({ total: 7, items: [] }); mocks.tasks.mockResolvedValue({ stats: { total: 10 }, items: Array.from({ length: 30 }, (_, id) => ({ id })), today: "2026-10-26" }); });
+it("uses trusted membership and existing services with bounded preview rows", async () => { const data = await getDashboardOverview("cookie"); expect(data.weddingId).toBe("trusted"); expect(data.tasks!.items).toHaveLength(4); expect(mocks.tasks).toHaveBeenCalledWith("cookie", { incomplete: "1", sort: "due" }); expect(mocks.member).toHaveBeenCalledTimes(2); });
+it("keeps independent failures unavailable rather than zero or fake data", async () => { mocks.events.mockRejectedValue(Error("private")); const data = await getDashboardOverview("cookie"); expect(data.events).toBeNull(); expect(data.tasks!.stats.total).toBe(10); expect(JSON.stringify(data)).not.toContain("private"); });
+it.each([undefined, "none", "removed", "changed"])("rejects %s authorization states", async kind => { if (!kind) mocks.user.mockResolvedValue(null); else if (kind === "none") mocks.member.mockResolvedValue(null); else mocks.member.mockResolvedValueOnce({ scope: { weddingId: "trusted" } }).mockResolvedValueOnce(kind === "removed" ? null : { scope: { weddingId: "other" } }); await expect(getDashboardOverview("cookie")).rejects.toMatchObject({ status: !kind ? 401 : 403 }); });

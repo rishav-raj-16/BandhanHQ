@@ -1,5 +1,11 @@
 # BandhanHQ V1 — Low-Level Design
 
+### Dashboard redesign implementation — 2026-10-26
+
+shared/dashboard defines overview/sample types; server/dashboard/service composes existing Events/Tasks reads with initial/final membership checks. events/service.getEventOverview implements scoped aggregate counts and bounded event previews. app/api/v1/dashboard adapts cookie reads through shared private HTTP semantics.
+
+DashboardOverview owns the single shared read, request sequencing, abort/cleanup, retry and focus/pageshow refresh; DashboardOverviewView renders metrics, Events, Tasks, unavailable states and reserved future panels. The old TaskSummary fetch component is retired. DashboardScreen retains the shared shell, wedding identity and original keepsake refs/Replay; PartnerReminder groups its actions at the right edge without behavior changes. overview.css is scoped to Dashboard and handles inset progress, long content and responsive ordering. DashboardDesignPreview reuses this view with local fixtures and populated/empty/completed/unavailable controls. The protected preview route is production-disabled before data access. No seed, email, acknowledgement or membership mutation is triggered by preview fixtures.
+
 **Approved naming refinement — 2026-10-14:** the public sign-in page is `/signin`, with `/login` retained as a redirect. User-facing controls use Sign In and Sign Out. Earlier `/login` page references below describe the original implementation; API contracts `/api/v1/auth/login` and `/api/v1/auth/logout` are unchanged. Session handling and authorization behavior are unchanged.
 
 **D01 session-display correction — 2026-10-14:** after successful server-side logout, the protected confirmation UI publishes a credential-free browser BroadcastChannel notification. Other same-browser protected tabs hide their confirmation and revalidate through the existing private session endpoint; the notification itself grants no authority. Superseded session checks cannot restore stale authenticated UI. Focus/history checks remain as fallback where BroadcastChannel is unavailable. No session lifetime, revocation scope or server infrastructure changes are introduced.

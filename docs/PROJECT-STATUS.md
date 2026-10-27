@@ -1,6 +1,13 @@
 # BandhanHQ Project Status
 
-Last updated: 2026-10-26
+Last updated: 2026-10-27
+
+## Dashboard redesign accepted — 2026-10-27
+
+- Implemented the owner-approved Stitch-inspired Dashboard: compact overview metrics, actual bounded Events preview, real Tasks counts/progress/rows, right-aligned partner reminder actions, calmer future-module panels and responsive main/support columns. Saved wedding identity, creator celebration and Replay remain. Local sample preview shares the same components, clearly labels illustrative data, offers populated/empty/completed/unavailable states and is disabled in production. Future modules are layout previews, not completed features.
+- Private overview GET uses trusted wedding scope, fresh ACTIVE membership, bounded reads and final membership recheck; partial failures stay unavailable. No new schema, index, dependency, environment setting, email or production data mutation. Automated database fixtures use the isolated test database; browser reused the existing isolated QA wedding.
+- Verification: 278 local tests pass, all 74 Atlas integration tests pass, repository lint, standalone TypeScript and final production build pass. Browser checked actual data, sample content, empty/completed/unavailable states, long text, Replay and responsive widths 768/390/320 without horizontal overflow. Full evidence, limitations and tester checklist: outputs/dashboard-redesign-2026-10-26/REPORT.md. Canonical docs and DASHBOARD-DESIGN.md record the approved refinement.
+- Owner confirmed the Dashboard looks good and explicitly authorized updating status and committing/pushing this redesign to dev on 2026-10-27. The preceding checks remain the verification evidence; only documentation changed afterward. Publication triggers the existing Vercel integration, but deployment completion and hosted smoke verification are not implied by a successful push. Private resume/work files and unrelated Events QA artifacts remain excluded. Historical phase handoffs below do not supersede this accepted checkpoint.
 
 ## Purpose and maintenance
 

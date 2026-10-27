@@ -17,7 +17,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 function render(role = "ADMIN") { hooks.index = 0; return PartnerReminder({ workspace: { ...workspace, role } as Workspace, children: fallback }); }
 async function settle() { await new Promise(resolve => setTimeout(resolve, 0)); }
-function children(tree: React.ReactNode): React.ReactElement<Record<string, unknown>>[] { return React.isValidElement(tree) ? React.Children.toArray((tree.props as { children?: React.ReactNode }).children).filter(React.isValidElement) as React.ReactElement<Record<string, unknown>>[] : []; }
+function children(tree: React.ReactNode): React.ReactElement<Record<string, unknown>>[] { if (!React.isValidElement<Record<string, unknown>>(tree)) return []; const nested = React.Children.toArray(tree.props.children as React.ReactNode).filter(React.isValidElement) as React.ReactElement<Record<string, unknown>>[]; return [...nested, ...nested.flatMap(children)]; }
 it("offers the existing partner deep link and dismisses by organizer, wedding and state for this session", async () => {
   expect(render()).toBe(fallback); const cleanup = hooks.effects[0](); await settle();
   const tree = render(); const link = children(tree).find(node => node.props.href); expect(link!.props.href).toBe("/settings/team#partner");

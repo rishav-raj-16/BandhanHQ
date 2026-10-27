@@ -1,5 +1,9 @@
 **Make My Marriage**
 
+### Implemented GET /api/v1/dashboard — 2026-10-26
+
+Cookie-authenticated, private/no-store Node read. No client-selected wedding, role, scope or preview mode. Success uses {data:{weddingId,events,tasks},meta:{requestId}}. Events contains total/upcoming/ongoing/completed counts, recent fallback flag and at most three safe event DTOs. Tasks contains existing stats, IST today and at most four incomplete safe task DTOs. Either module can be null on independent read failure; null means unavailable, never zero. Missing session returns 401; absent/changed ACTIVE membership returns 403. Unexpected failures use the shared sanitized error envelope. No mutation or sample endpoint. The client refreshes on focus/pageshow and explicit retry, rejects stale/wrong-scope results, and redirects on 401/403.
+
 **V1 API Design**
 
 Next.js Application API & Server Interaction Design

@@ -1,5 +1,11 @@
 **BandhanHQ**
 
+### Approved Dashboard refinement — 2026-10-26
+
+Use a compact wedding overview strip and populated read-only Events/Tasks previews within the existing organizer Dashboard. Preserve the saved wedding identity, partner invitation reminder, creator celebration and voluntary Replay. Show real event totals/statuses, at most three non-completed events in chronological order (or recent completed events when none remain), and real task counts/progress with at most four incomplete tasks. Unavailable data must not appear as zero.
+
+Reserve consistent layouts for Guests/RSVP, Vendors, Finance, Guest experience and Activity without claiming these modules are implemented. Illustrative values belong only to a clearly labeled, authenticated development design preview; never seed or mix them into real wedding views. This approves presentation and overview reads, not implementation of the future modules or changes to guest entitlement, finances or organizer permissions.
+
 **V1 Product Requirements Document**
 
 **Architecture-Aligned Revision v1.1**

@@ -7,6 +7,7 @@ import { findActiveMembership } from "../wedding/repository";
 import { weddingModels } from "../wedding/models";
 import { eventModels } from "./models";
 import { eventInput, eventInstant, liveStreamInput, youtubeVideoUrl, type EventList, type WeddingEvent } from "@/shared/events";
+import type { EventOverview } from "@/shared/dashboard";
 
 export class EventError extends Error {
   constructor(public code: string, public status: number, message: string) { super(message); }
@@ -48,6 +49,23 @@ export async function listEvents(token: string | undefined, cursor?: string): Pr
   const primaryEventId = wedding!.primaryEventId ? String(wedding!.primaryEventId) : null;
   const page = rows.slice(0, 40); const last = page.at(-1);
   return { items: page.map(row => dto(row, primaryEventId)), primaryEventId, nextCursor: rows.length > 40 && last ? Buffer.from(JSON.stringify({ at: last.startAt.toISOString(), id: String(last._id) })).toString("base64url") : null };
+}
+export async function getEventOverview(token: string | undefined): Promise<EventOverview> {
+  const { user, member } = await actor(token); const connection = await connectDatabase(); const { Event } = eventModels(connection); const { Wedding } = weddingModels(connection);
+  const [results, wedding] = await Promise.all([
+    Event.aggregate([{ $match: { weddingId: new Types.ObjectId(member.scope.weddingId), deletedAt: null } }, { $facet: {
+      counts: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+      active: [{ $match: { status: { $ne: "COMPLETED" } } }, { $sort: { startAt: 1, _id: 1 } }, { $limit: 3 }],
+      recent: [{ $match: { status: "COMPLETED" } }, { $sort: { startAt: -1, _id: -1 } }, { $limit: 3 }],
+    } }]),
+    Wedding.findById(member.scope.weddingId).select("primaryEventId").lean(),
+  ]);
+  const current = await findActiveMembership(user.id); if (!current || current.scope.weddingId !== member.scope.weddingId) throw new EventError("ROLE_FORBIDDEN", 403, "Your wedding access has changed.");
+  if (!wedding) missing();
+  const result = results[0]; const counts = new Map<string, number>(result.counts.map((row: { _id: string; count: number }) => [row._id, row.count]));
+  const upcoming = counts.get("UPCOMING") ?? 0, ongoing = counts.get("ONGOING") ?? 0, completed = counts.get("COMPLETED") ?? 0;
+  const recent = !result.active.length && !!result.recent.length;
+  return { total: upcoming + ongoing + completed, upcoming, ongoing, completed, recent, items: (recent ? result.recent : result.active).map((row: EventRow) => dto(row, wedding!.primaryEventId ? String(wedding!.primaryEventId) : null)) };
 }
 export async function mutateEvent(token: string | undefined, raw: unknown) {
   const { user, member } = await actor(token);

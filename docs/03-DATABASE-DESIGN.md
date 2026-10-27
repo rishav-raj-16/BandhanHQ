@@ -1,5 +1,9 @@
 **Make My Marriage**
 
+### Implemented Dashboard projection — 2026-10-26
+
+No new collection, index or migration. Events overview matches trusted weddingId and deletedAt:null in a bounded aggregate: full status counts plus at most three ascending non-completed and three descending completed rows, choosing the completed fallback only if no active rows exist. Primary is derived from Wedding.primaryEventId. Tasks reuses the existing authorized incomplete/deadline-sorted read and global stats, exposing at most four task rows. Counts never derive from preview-page length. Reads are independent and may observe concurrent changes; mutations and their existing invariants are unchanged. Sample preview figures are component fixtures, never persisted records.
+
 **V1 Database Architecture & Data Model**
 
 MongoDB Atlas + Mongoose persistence design

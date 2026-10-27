@@ -35,5 +35,5 @@ export function PartnerReminder({ workspace, children }: { workspace: Workspace;
   }, [workspace.id, workspace.role]);
   if (workspace.role !== "ADMIN" || !data || dismissed) return children;
   function dismiss() { try { sessionStorage.setItem(reminderKey(data!), data!.fingerprint!); } catch { /* Dismiss for this render when storage is disabled. */ } setDismissed(true); }
-  return <section className="dashboard-notice" aria-label="Invite your partner"><div><h2>{data.state === "INVITE" ? "Bring your plans together." : "Your partner’s invitation"}</h2><p>{reminderCopy(data)}</p></div><Link href="/settings/team#partner">{data.state === "INVITE" ? "Invite Your Partner →" : "Review invitation →"}</Link><button type="button" onClick={dismiss} className="text-button">Dismiss reminder</button></section>;
+  return <section className="dashboard-notice" aria-label="Invite your partner"><div><h2>{data.state === "INVITE" ? "Bring your plans together." : "Your partner’s invitation"}</h2><p>{reminderCopy(data)}</p></div><div className="dashboard-reminder-actions"><Link href="/settings/team#partner">{data.state === "INVITE" ? "Invite Your Partner →" : "Review invitation →"}</Link><button type="button" onClick={dismiss} className="text-button">Dismiss reminder</button></div></section>;
 }

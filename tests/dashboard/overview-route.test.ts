@@ -1,0 +1,11 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+const service = vi.hoisted(() => vi.fn());
+vi.mock("../../src/server/dashboard/service", async original => ({ ...await original<typeof import("../../src/server/dashboard/service")>(), getDashboardOverview: service }));
+import { GET } from "../../src/app/api/v1/dashboard/route";
+import { DashboardError } from "../../src/server/dashboard/service";
+import { AuthError } from "../../src/server/identity/service";
+beforeEach(() => { service.mockReset(); });
+it("uses the cookie only, ignores supplied tenancy/preview claims and prevents shared caching", async () => { service.mockResolvedValue({ weddingId: "trusted" }); const response = await GET(new NextRequest("http://localhost:3000/api/v1/dashboard?weddingId=foreign&preview=1")); expect(service).toHaveBeenCalledWith(undefined); expect(response.headers.get("cache-control")).toContain("no-store"); expect((await response.json()).data.weddingId).toBe("trusted"); });
+it.each([401, 403])("returns %s without leaking implementation diagnostics", async status => { service.mockRejectedValue(status === 401 ? new AuthError("SESSION_REQUIRED", 401, "Please sign in.") : new DashboardError("ROLE_FORBIDDEN", 403, "Access changed.")); expect((await GET(new NextRequest("http://localhost:3000/api/v1/dashboard"))).status).toBe(status); });
+it("sanitizes unexpected failures", async () => { service.mockRejectedValue(Error("private-connection-string")); const response = await GET(new NextRequest("http://localhost:3000/api/v1/dashboard")); expect(JSON.stringify(await response.json())).not.toContain("private-connection-string"); });

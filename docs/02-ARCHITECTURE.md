@@ -1,5 +1,11 @@
 System design and high level implementation boundaries
 
+### Dashboard overview read boundary — 2026-10-26
+
+The private Node GET /api/v1/dashboard resolves the session and current ACTIVE membership, reads Events and Tasks through their authorized server modules in parallel, then revalidates the same wedding membership before returning. All resource queries use server-derived wedding scope. Reads are eventually consistent, not a multi-module transactional snapshot. Independent module failures return null while successful module data remains useful; no fabricated counts or automatic writes. Client scope checks and stale-response suppression supplement server authorization.
+
+The authenticated /dashboard/design-preview route returns notFound in production before context reads. Its local fixtures perform no overview/provider reads or wedding mutations. Existing session checks, private cache policy and creator/replay lifecycle remain in force.
+
 Version 1.1 \| 1 October 2026 \| Architecture review
 
 ## Architecture overview

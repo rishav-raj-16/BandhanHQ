@@ -5,6 +5,7 @@ import { acknowledgeCelebration } from "@/app/dashboard/actions";
 import { CelebrationCard } from "@/components/celebration/celebration-card";
 import { DashboardScreen } from "./dashboard-screen";
 import { ArtworkFlight, artworkBox, type ArtworkFlightPlan } from "./artwork-flight";
+import type { DashboardOverviewData, DashboardSamples } from "@/shared/dashboard";
 import type { Workspace } from "@/shared/wedding";
 import "./dashboard-experience.css";
 
@@ -54,7 +55,7 @@ function CreationCelebration({ workspace, replay, flight, fullArtwork, keepsakeA
   </dialog>;
 }
 
-export function DashboardExperience({ userId, workspace, ...props }: { userId: string; workspace: Workspace; name: string; busy: boolean; onSignOut: () => void }) {
+export function DashboardExperience({ userId, workspace, ...props }: { userId: string; workspace: Workspace; name: string; busy: boolean; onSignOut: () => void; previewData?: DashboardOverviewData; samples?: DashboardSamples; previewControls?: ReactNode }) {
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const [entered, setEntered] = useState(false);
   const [saving, setSaving] = useState(false);

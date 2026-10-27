@@ -1,0 +1,13 @@
+import React from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+const context = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ notFound: () => { throw Error("404"); }, redirect: (path: string) => { throw Error(path); } }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "cookie" }) }) }));
+vi.mock("../../src/server/wedding/service", () => ({ getWeddingContext: context }));
+vi.mock("../../src/components/auth/session-check", () => ({ SessionCheck: () => null }));
+import Preview from "../../src/app/dashboard/design-preview/page";
+beforeEach(() => { vi.stubGlobal("React", React); context.mockReset(); vi.stubEnv("NODE_ENV", "development"); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+it("is unavailable in production before any personalized read", async () => { vi.stubEnv("NODE_ENV", "production"); await expect(Preview()).rejects.toThrow("404"); expect(context).not.toHaveBeenCalled(); });
+it.each([null, { user: { name: "Organizer" }, workspace: null }])("requires a current organizer and wedding", async state => { context.mockResolvedValue(state); await expect(Preview()).rejects.toThrow(state ? "/auth-check" : "/signin"); });
+it("uses the existing protected session screen rather than treating fixtures as authentication", async () => { context.mockResolvedValue({ user: { name: "Organizer" }, workspace: { id: "real-wedding" } }); const page = await Preview(); expect(page.props.screen).toBe("dashboard-preview"); });

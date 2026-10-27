@@ -1,5 +1,9 @@
 # BandhanHQ visual design system
 
+### Dashboard planning home — approved 2026-10-26
+
+The Dashboard-specific specification is [DASHBOARD-DESIGN.md](DASHBOARD-DESIGN.md), based on the retrieved Stitch organizer reference and existing BandhanHQ brand. Compact four-metric strip; right-aligned reminder actions; asymmetric main/support columns; real date-tile event previews and inset task progress; preserved celebration keepsake/Replay. Future sections retain stable, quiet layouts. Dummy figures appear only in a labeled development preview. Other feature shells retain their established styles.
+
 ## Tasks & Planning — approved 2026-10-26
 
 **Approved interaction refinement:** Add/Edit replaces the main Tasks content with a focused form; shared sidebar/header remain. Statistics, filters and checklist are absent during editing. Back/Cancel/Escape returns to retained filter/list state and entry scroll/focus. Details expands within the selected task card (one at a time), adding description/history/actions without repeating the card's existing fields. Delete confirmation stays in that expanded card. Quick complete/reopen stays on the row. Dirty drafts use a native accessible in-app discard dialog for internal exit/navigation and the browser's standard protection for refresh/close; unchanged drafts exit without warning. Browser Back first returns to the checklist. Saved rows receive a brief gold highlight with a reduced-motion alternative. No separate detail panel above the list.
